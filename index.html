@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>臺大醫學系課程跨學期分析（112-114）</title>
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --ink: #1A1A1A;
+  --ink-2: #4A4A4A;
+  --ink-3: #8A8A85;
+  --line: #E5E3DC;
+  --line-2: #D5D3CC;
+  --accent: #1F4E5F;
+  --accent-soft: #E8F0F2;
+  --add: #2D7A3E;
+  --add-soft: #E5F1E8;
+  --rm: #B33A2E;
+  --rm-soft: #F7E5E2;
+  --stable: #F0E9D7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 14px;
+  padding: 32px 24px 80px;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+
+/* Header */
+header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
+.eyebrow {
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 8px;
+}
+h1 {
+  font-size: 28px; font-weight: 500; line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.lede { color: var(--ink-2); margin-top: 10px; max-width: 720px; }
+
+/* Nav tabs */
+nav { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-bottom: 28px; flex-wrap: wrap; }
+nav button {
+  background: none; border: none; padding: 12px 18px;
+  font-size: 14px; color: var(--ink-2); cursor: pointer;
+  font-family: inherit;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+nav button:hover { color: var(--ink); }
+nav button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+
+/* Sections */
+section { display: none; }
+section.on { display: block; }
+h2 {
+  font-size: 18px; font-weight: 500; margin-bottom: 16px;
+  letter-spacing: -0.005em;
+}
+h3 { font-size: 14px; font-weight: 500; margin-bottom: 10px; color: var(--ink-2); }
+
+/* Stats */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+.stat {
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 16px 18px; border-radius: 4px;
+}
+.stat-label {
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 6px;
+}
+.stat-value { font-size: 24px; font-weight: 500; }
+.stat-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+/* Trend chart */
+.trend-chart {
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 24px; border-radius: 4px; margin-bottom: 24px;
+}
+.bars { display: flex; align-items: flex-end; gap: 12px; height: 200px; padding: 28px 8px 0; position: relative; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bar {
+  width: 100%; max-width: 72px; background: var(--accent);
+  border-radius: 3px 3px 0 0; position: relative;
+  transition: opacity 0.2s; display: block;
+}
+.bar:hover { opacity: 0.75; }
+.bar-val {
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; color: var(--ink-2); font-weight: 500;
+}
+.bar-label { font-size: 12px; color: var(--ink-3); flex-shrink: 0; }
+
+/* Diff layout */
+.diff-controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.pill {
+  padding: 6px 12px; border: 1px solid var(--line-2); background: var(--surface);
+  border-radius: 999px; font-size: 13px; cursor: pointer;
+  font-family: inherit; color: var(--ink-2);
+}
+.pill:hover { border-color: var(--ink-3); }
+.pill.on { background: var(--accent); color: white; border-color: var(--accent); }
+
+.search-box {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--line-2);
+  border-radius: 4px; font-size: 14px; font-family: inherit;
+  background: var(--surface); margin-bottom: 18px;
+}
+.search-box:focus { outline: none; border-color: var(--accent); }
+
+.diff-summary {
+  display: flex; gap: 24px; padding: 14px 18px;
+  background: var(--accent-soft); border-radius: 4px; margin-bottom: 16px;
+  font-size: 13px;
+}
+.diff-summary strong { font-weight: 500; }
+.diff-summary .add-n { color: var(--add); }
+.diff-summary .rm-n { color: var(--rm); }
+
+.diff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .diff-cols { grid-template-columns: 1fr; } }
+
+.diff-col h3 {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+}
+.tag {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+}
+.tag-add { background: var(--add-soft); color: var(--add); }
+.tag-rm { background: var(--rm-soft); color: var(--rm); }
+
+.course-card {
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 10px 14px; border-radius: 4px; margin-bottom: 6px;
+}
+.course-card.add { border-left: 3px solid var(--add); }
+.course-card.rm { border-left: 3px solid var(--rm); }
+.course-name { font-size: 13.5px; color: var(--ink); }
+.course-code {
+  font-family: "SF Mono", "Consolas", "Menlo", monospace;
+  font-size: 11.5px; color: var(--ink-3); margin-top: 2px;
+}
+
+/* Matrix */
+.matrix-controls { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.matrix-controls .search-box { flex: 1; min-width: 200px; margin-bottom: 0; }
+
+.matrix-table {
+  width: 100%; border-collapse: collapse;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 4px; overflow: hidden;
+  font-size: 13px;
+}
+.matrix-table th {
+  background: #F4F2EC; padding: 10px 12px; text-align: left;
+  font-weight: 500; font-size: 12px; color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  position: sticky; top: 0;
+}
+.matrix-table td {
+  padding: 8px 12px; border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.matrix-table th.sem-col, .matrix-table td.sem-col {
+  text-align: center; width: 60px; padding: 8px 4px;
+}
+.matrix-table tr:hover td { background: #FAF8F2; }
+.code-cell {
+  font-family: "SF Mono", "Consolas", "Menlo", monospace;
+  font-size: 12px; color: var(--ink-2);
+}
+.dot {
+  display: inline-block; width: 12px; height: 12px;
+  border-radius: 50%; background: var(--accent);
+}
+.dot-empty {
+  display: inline-block; width: 12px; height: 12px;
+  border-radius: 50%; background: transparent; border: 1px solid var(--line-2);
+}
+.row-stable { background: #FAF7EB; }
+.row-stable:hover td { background: #F4F0E0 !important; }
+.row-once { background: #FCF4F1; }
+.row-once:hover td { background: #F8ECE8 !important; }
+.count-pill {
+  display: inline-block; min-width: 22px; padding: 2px 6px; text-align: center;
+  background: var(--accent-soft); color: var(--accent);
+  border-radius: 999px; font-size: 11px; font-weight: 500;
+}
+
+/* AI tracking */
+.ai-table-wrap { overflow-x: auto; }
+
+/* Findings */
+.findings { background: var(--surface); border: 1px solid var(--line); padding: 24px; border-radius: 4px; }
+.finding { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; gap: 14px; }
+.finding:last-child { border-bottom: none; }
+.finding-n {
+  font-family: "SF Mono", monospace; color: var(--accent);
+  font-size: 14px; min-width: 24px;
+}
+.finding-text { flex: 1; }
+
+.empty {
+  text-align: center; padding: 32px; color: var(--ink-3); font-size: 13px;
+}
+
+footer {
+  margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--ink-3);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="eyebrow">課程結構分析　·　112 學年度 — 114 學年度</div>
+  <h1>臺大醫學系課程跨學期分析</h1>
+  <p class="lede">醫學系六學期 <strong>514 筆</strong>課程、智慧醫療學分學程（IMP）<strong>53 門</strong>，再加醫學院 12 個研究所的 <strong>24 門</strong>科技課程，完整開課活躍度分析。</p>
+</header>
+
+<nav>
+  <button class="on" data-tab="overview">總覽</button>
+  <button data-tab="diff">學期增減</button>
+  <button data-tab="matrix">課程矩陣</button>
+  <button data-tab="ai">AI 科技課程</button>
+  <button data-tab="imp">IMP 學程</button>
+  <button data-tab="inst">研究所科技課</button>
+  <button data-tab="findings">關鍵發現</button>
+</nav>
+
+<section class="on" id="overview">
+  <h2>各學期課程規模</h2>
+  <div class="trend-chart">
+    <div class="bars" id="bars"></div>
+    <div style="font-size: 12px; color: var(--ink-3); margin-top: 14px; text-align: center;">
+      不重複課號數（每學期）
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-label">六學期穩定核心</div>
+      <div class="stat-value" id="stat-stable">—</div>
+      <div class="stat-sub">每學期皆開設的課程數</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">一次性課程</div>
+      <div class="stat-value" id="stat-once">—</div>
+      <div class="stat-sub">僅單一學期開設過</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">114-1 較 112-1</div>
+      <div class="stat-value" id="stat-growth">—</div>
+      <div class="stat-sub">兩年同學期成長率</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">變化最大學期</div>
+      <div class="stat-value" id="stat-volatile">—</div>
+      <div class="stat-sub">新增 + 停開總數</div>
+    </div>
+  </div>
+</section>
+
+<section id="diff">
+  <h2>學期間課程增減比較</h2>
+  <div class="diff-controls">
+    <div class="pill on" data-cat="consec">連續學期</div>
+    <div class="pill" data-cat="yoy">同學期年比</div>
+  </div>
+  <div class="diff-controls" id="pair-pills"></div>
+  <div class="diff-summary" id="diff-summary"></div>
+  <input class="search-box" id="diff-search" placeholder="搜尋課程名稱或課號…">
+  <div class="diff-cols">
+    <div class="diff-col">
+      <h3><span class="tag tag-add">新增</span><span id="add-count"></span></h3>
+      <div id="add-list"></div>
+    </div>
+    <div class="diff-col">
+      <h3><span class="tag tag-rm">停開</span><span id="rm-count"></span></h3>
+      <div id="rm-list"></div>
+    </div>
+  </div>
+</section>
+
+<section id="matrix">
+  <h2>課程開設矩陣</h2>
+  <div class="matrix-controls">
+    <input class="search-box" id="matrix-search" placeholder="搜尋課名或課號…">
+    <div class="pill on" data-filter="all">全部</div>
+    <div class="pill" data-filter="stable">穩定核心（六學期）</div>
+    <div class="pill" data-filter="once">一次性</div>
+    <div class="pill" data-filter="new">114 新增</div>
+  </div>
+  <div style="overflow-x: auto;">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>課號</th>
+          <th>課程名稱</th>
+          <th class="sem-col">112-1</th>
+          <th class="sem-col">112-2</th>
+          <th class="sem-col">113-1</th>
+          <th class="sem-col">113-2</th>
+          <th class="sem-col">114-1</th>
+          <th class="sem-col">114-2</th>
+          <th class="sem-col">次</th>
+        </tr>
+      </thead>
+      <tbody id="matrix-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="ai">
+  <h2>AI / 智慧醫療 / 科技相關課程追蹤</h2>
+  <p style="color: var(--ink-2); margin-bottom: 16px; font-size: 13px;">
+    篩選關鍵字：AI、人工智慧、智慧醫療、機器學習、深度學習、數據、資料、程式、演算、電資、資訊
+  </p>
+  <div class="ai-table-wrap">
+    <table class="matrix-table" id="ai-table">
+      <thead>
+        <tr>
+          <th>課號</th>
+          <th>課程名稱</th>
+          <th class="sem-col">112-1</th>
+          <th class="sem-col">112-2</th>
+          <th class="sem-col">113-1</th>
+          <th class="sem-col">113-2</th>
+          <th class="sem-col">114-1</th>
+          <th class="sem-col">114-2</th>
+        </tr>
+      </thead>
+      <tbody id="ai-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="imp">
+  <h2>智慧醫療學分學程（IMP）課程地圖與活躍度</h2>
+  <p style="color: var(--ink-2); margin-bottom: 10px; font-size: 13px;">
+    核心必修 4 門 + 三大領域選修 49 門，共 53 門。下表整合臺大課程地圖／NOL／學程清單查得的<strong>實際開課活躍度</strong>（更新於 2026-06-20）。
+  </p>
+  <div style="margin-bottom: 16px;"><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">🟢 現開 <strong>13</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">🔵 近年活躍 <strong>14</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">🟡 長期開設 <strong>1</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">⚪ 暫停 <strong>4</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">📋 在課程規劃 <strong>21</strong></span></div>
+  <div style="background: var(--accent-soft); border-radius: 4px; padding: 11px 16px; margin-bottom: 18px; font-size: 12px; color: var(--ink-2); line-height:1.7;">
+    🟢 <strong>現開</strong>＝114-2 仍開　　🔵 <strong>近年活躍</strong>＝近 1–2 年有開　　🟡 <strong>長期開設</strong>＝多年常態開設　　⚪ <strong>暫停</strong>＝近年未再開　　📋 <strong>在課程規劃</strong>＝列於學程清單、近年開課待確認
+  </div>
+  <div class="matrix-controls">
+    <input class="search-box" id="imp-search" placeholder="搜尋課名／課號／教師…">
+    <div class="pill on" data-impf="all">全部領域</div>
+    <div class="pill" data-impf="核心必修">核心</div>
+    <div class="pill" data-impf="資訊系統與安全">資安</div>
+    <div class="pill" data-impf="影像">影像</div>
+    <div class="pill" data-impf="數據">數據</div>
+  </div>
+  <div class="matrix-controls" style="margin-top:-6px">
+    <div class="pill on" data-impa="all">全部狀態</div>
+    <div class="pill" data-impa="現開">🟢 現開</div>
+    <div class="pill" data-impa="近年活躍">🔵 近年活躍</div>
+    <div class="pill" data-impa="暫停">⚪ 暫停</div>
+    <div class="pill" data-impa="在課程規劃">📋 在規劃</div>
+  </div>
+  <div style="overflow-x: auto;">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>領域</th>
+          <th>課號</th>
+          <th>課程名稱</th>
+          <th>開課單位</th>
+          <th class="sem-col">學分</th>
+          <th>授課教師</th>
+          <th class="sem-col">活躍度</th>
+          <th class="sem-col">最近開課</th>
+          <th>備註</th>
+        </tr>
+      </thead>
+      <tbody id="imp-body"></tbody>
+    </table>
+  </div>
+  <p style="color: var(--ink-3); margin-top: 14px; font-size: 12px;">
+    資料來源：臺大課程地圖 coursemap.aca.ntu.edu.tw、NOL 課程查詢、智慧醫療學程課程清單（INM 2025）交叉查核。「最近開課」為查得之最近一次開課學期或來源標註。
+  </p>
+</section>
+
+<section id="inst">
+  <h2>醫學院研究所科技課程</h2>
+  <p style="color: var(--ink-2); margin-bottom: 10px; font-size: 13px;">
+    掃描醫學院 22 個研究所／學位學程，於 12 所找到 <strong>24</strong> 門 AI／智慧醫療／科技相關課程（更新 2026-06-23）。補上先前以「課名含 AI」與 IMP 選修為主的分析所遺漏的科技課。
+  </p>
+  <div style="margin-bottom: 14px;"><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">🟢 現開 <strong>6</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">🔵 近年活躍 <strong>12</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">⚪ 暫停 <strong>5</strong></span><span style="display:inline-block;padding:3px 10px;margin:2px;border-radius:999px;font-size:12px;background:var(--surface);border:1px solid var(--line)">📋 在課程規劃 <strong>1</strong></span></div>
+  <div style="background: var(--accent-soft); border-radius: 4px; padding: 11px 16px; margin-bottom: 18px; font-size: 12px; color: var(--ink-2); line-height:1.7;">
+    🟢 現開＝114-2 仍開　🔵 近年活躍＝113–114 有開　⚪ 暫停＝112-1 前最後開課　📋 在課程規劃＝列於清單、近年開課待確認。　標「亦列於 IMP／72門AI分析」者為與先前分析重疊、已去重。
+  </div>
+  <div class="matrix-controls">
+    <input class="search-box" id="inst-search" placeholder="搜尋課名／課號／研究所／教師…">
+    <div class="pill on" data-insta="all">全部狀態</div>
+    <div class="pill" data-insta="現開">🟢 現開</div>
+    <div class="pill" data-insta="近年活躍">🔵 近年活躍</div>
+    <div class="pill" data-insta="暫停">⚪ 暫停</div>
+  </div>
+  <div style="overflow-x: auto;">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>研究所</th>
+          <th>課號</th>
+          <th>課程名稱</th>
+          <th>授課教師</th>
+          <th class="sem-col">學分</th>
+          <th>命中關鍵字</th>
+          <th class="sem-col">活躍度</th>
+          <th class="sem-col">最近開課</th>
+          <th>備註</th>
+        </tr>
+      </thead>
+      <tbody id="inst-body"></tbody>
+    </table>
+  </div>
+  <p style="color: var(--ink-3); margin-top: 14px; font-size: 12px;">
+    其餘 10 所（病理、腫瘤、生理、生化分生、藥理、解剖、免疫、醫藥法規、口腔生物、法醫）經查課程清單後無「名稱外」科技課。影像所另有多門影像 modality 與研究學分課（專題研究 I/II）未列入，聚焦於 AI／機器學習／訊號／影像處理的講授課。資料來源：coursemap.aca.ntu.edu.tw + NOL。
+  </p>
+</section>
+
+<section id="findings">
+  <h2>關鍵發現</h2>
+  <div class="findings">
+    <div class="finding">
+      <div class="finding-n">01</div>
+      <div class="finding-text">
+        <strong>穩定核心 30 門</strong>：每學期都開設的課程多為臨床必修、解剖、生化、病理、藥理等基礎醫學課程，構成醫學系最穩定的訓練主幹。
+      </div>
+    </div>
+    <div class="finding">
+      <div class="finding-n">02</div>
+      <div class="finding-text">
+        <strong>114 學年度臨床實習大幅擴編</strong>：新增大量乙/丙/丁班次（環境職業、急診、耳鼻喉、泌尿、麻醉、復健、神經、婦產、小兒、放射等臨床實習），是 113→114 課程數成長的主要原因。
+      </div>
+    </div>
+    <div class="finding">
+      <div class="finding-n">03</div>
+      <div class="finding-text">
+        <strong>智慧醫療程式設計結構調整</strong>：112-1 到 114-1 為 IMP5004 單班開課，114-2 改以 IMP5006「合班 (01)、(02)」形式開課，反映選修需求成長。
+      </div>
+    </div>
+    <div class="finding">
+      <div class="finding-n">04</div>
+      <div class="finding-text">
+        <strong>AI 主題課程嘗試與汰換</strong>：112-1 開過「人工智慧在醫療領域的應用及實作開發」(Med4045)，後續未再開課；113-2 試辦「人工智慧與醫療科技在高齡長照的應用」(Med2033)，至 114-2 即停開。顯示 AI 主題課程仍處於探索與試辦階段。
+      </div>
+    </div>
+    <div class="finding">
+      <div class="finding-n">05</div>
+      <div class="finding-text">
+        <strong>113-2 → 114-1 變化最劇烈</strong>：新增 56 門、停開 46 門，遠高於其他學期轉換期；主因即為前述臨床實習班次擴編。
+      </div>
+    </div>
+    <div class="finding">
+      <div class="finding-n">06</div>
+      <div class="finding-text">
+        <strong>同學期年比顯示真實結構變化</strong>：扣除上/下學期輪替後，112-1→114-1 兩年間實際新增 20 門、僅停開 9 門；112-2→114-2 新增 18 門、停開 6 門。整體呈現課程供給穩定擴張的趨勢。
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  course.ntu.edu.tw 醫學系（6 學期，514 筆）＋ IMP 學程 53 門（活躍度經 coursemap／NOL／學程清單交叉查核，更新 2026-06-20）
+</footer>
+
+</div>
+
+<script>
+const D = {"semesters": ["112-1", "112-2", "113-1", "113-2", "114-1", "114-2"], "sem_counts": {"112-1": {"rows": 81, "codes": 75}, "112-2": {"rows": 83, "codes": 74}, "113-1": {"rows": 79, "codes": 75}, "113-2": {"rows": 86, "codes": 76}, "114-1": {"rows": 90, "codes": 86}, "114-2": {"rows": 95, "codes": 86}}, "consecutive": {"112-1→112-2": {"added": [["Chem2020", "有機化學"], ["Med3005", "環境與健康"], ["Med6051", "臨床核子醫學"], ["Med3012", "醫學心理學"], ["Med3052", "組織學下"], ["Med2023", "生理學甲下"], ["Phl1510", "哲學概論"], ["Med4046", "全球化觀點下的感染性疾病"], ["EPM5040", "臨床流行病學"], ["Med2003", "小組討論二"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med4009", "藥理學實驗"], ["Med4030", "病理、藥理小組討論下"], ["Med4007", "醫學遺傳學一"], ["Med4039", "臨床醫學總論實習下"], ["Med3057", "神經解剖學"], ["Med4026", "藥理學下"], ["Med4044", "臨床醫學總論 (III)"], ["md&ph5019", "超音波醫學"], ["HPM5022", "衛生政策與健康保險"], ["Med4020", "老年醫學臨床概論"], ["Chem2035", "有機化學實驗"], ["Med2032", "生物統計與流行病學"], ["Med3058", "寄生蟲學甲"], ["Med3054", "胚胎學下"], ["Med5007", "臨床病理討論一下"], ["Med5044", "放射線學(二)"], ["Med3065", "微生物學免疫學及實驗"], ["LS1008", "普通生物學乙下"], ["Med3064", "人與科技體驗學習(二)"], ["Med4024", "病理學甲及實驗下"], ["Med6083", "整合醫學床邊即時超音波"], ["Med3067", "解剖生理小組討論下"], ["IMP5007", "醫學電資整合創意專題(二)"], ["Med2029", "人文與醫學體驗學習(二)"], ["Med3071", "大體解剖學下"], ["LS1017", "普通生物學實驗丙"], ["Med3073", "大體解剖學實驗下"], ["Med5017", "臨床藥理學"], ["Med4041", "臨床醫學總論 (II)"], ["Med4043", "檢驗醫學下"]], "removed": [["Phys1008", "普通物理學乙"], ["MD&PH5024", "醫學與人文"], ["IMP5004", "智慧醫療程式設計"], ["Med6050", "放射腫瘤學"], ["Med2008", "醫學資源利用實習二"], ["Med4029", "病理、藥理小組討論上"], ["Med5050", "健康決策管理與分析"], ["Med3072", "大體解剖學實驗上"], ["Phys1040", "普通物理學實驗一"], ["Chem1010", "普通化學實驗"], ["Med2002", "小組討論一"], ["Med6036", "臨床腫瘤學"], ["Med4045", "人工智慧在醫療領域的應用及實作開發"], ["Med7077", "環境及職業疾病概論"], ["Med3070", "大體解剖學上"], ["Med4035", "醫療體系暨長期照護概論"], ["MD&PH5023", "醫療與社會"], ["Med4040", "臨床醫學總論(I)"], ["Med3063", "人與科技體驗學習(一)"], ["Chem1009", "普通化學丙"], ["Med5004", "麻醉學概論"], ["Med3066", "解剖生理小組討論上"], ["MATH1209", "微積分乙"], ["Med2028", "人文與醫學體驗學習(一)"], ["Med5006", "臨床病理討論一上"], ["Med5003", "外科學"], ["Med4042", "檢驗醫學上"], ["Med4037", "臨床醫學總論實習上"], ["Med3010", "生物化學實驗"], ["Med3051", "組織學上"], ["Med5043", "放射線學(一)"], ["Med3009", "生物化學"], ["Psy1007", "普通心理學"], ["LS1007", "普通生物學乙上"], ["Med4025", "藥理學上"], ["Med2022", "生理學甲上"], ["Med5045", "醫學臨床技能之理論與實務"], ["Med4023", "病理學甲及實驗上"], ["Med5002", "內科學"], ["Med6014", "生死學"], ["IMP5005", "醫學電資整合創意專題(一)"], ["Med3053", "胚胎學上"]]}, "112-2→113-1": {"added": [["Phys1008", "普通物理學乙"], ["Med2034", "高齡長照科技創新創業"], ["Med6013", "臨床倫理與法律"], ["MD&PH5024", "醫學與人文"], ["IMP5004", "智慧醫療程式設計"], ["Med2008", "醫學資源利用實習二"], ["Med4029", "病理、藥理小組討論上"], ["Med5050", "健康決策管理與分析"], ["Med2036", "醫療科技與人的對話：探索與體驗（一）"], ["Med6011", "精神醫學"], ["Med3072", "大體解剖學實驗上"], ["Phys1040", "普通物理學實驗一"], ["Chem1010", "普通化學實驗"], ["Med2002", "小組討論一"], ["Med6036", "臨床腫瘤學"], ["Med7077", "環境及職業疾病概論"], ["Med3070", "大體解剖學上"], ["Med4035", "醫療體系暨長期照護概論"], ["MD&PH5023", "醫療與社會"], ["Med4040", "臨床醫學總論(I)"], ["Chem1009", "普通化學丙"], ["Med5004", "麻醉學概論"], ["Med3066", "解剖生理小組討論上"], ["MATH1209", "微積分乙"], ["Med5051", "臨床病理討論"], ["Med2028", "人文與醫學體驗學習(一)"], ["Med4042", "檢驗醫學上"], ["Med4037", "臨床醫學總論實習上"], ["Med3010", "生物化學實驗"], ["Med3051", "組織學上"], ["Med5043", "放射線學(一)"], ["Med3009", "生物化學"], ["Psy1007", "普通心理學"], ["LS1007", "普通生物學乙上"], ["Med2007", "醫學資源利用實習一"], ["Med4025", "藥理學上"], ["Med2022", "生理學甲上"], ["Med5045", "醫學臨床技能之理論與實務"], ["Med4023", "病理學甲及實驗上"], ["Med6014", "生死學"], ["IMP5005", "醫學電資整合創意專題(一)"], ["Med3053", "胚胎學上"]], "removed": [["Chem2020", "有機化學"], ["Med3005", "環境與健康"], ["Med6051", "臨床核子醫學"], ["Med3012", "醫學心理學"], ["Med3052", "組織學下"], ["Med2023", "生理學甲下"], ["Phl1510", "哲學概論"], ["Med4046", "全球化觀點下的感染性疾病"], ["EPM5040", "臨床流行病學"], ["Med2003", "小組討論二"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med4009", "藥理學實驗"], ["Med4030", "病理、藥理小組討論下"], ["Med4007", "醫學遺傳學一"], ["Med4039", "臨床醫學總論實習下"], ["Med3057", "神經解剖學"], ["Med4026", "藥理學下"], ["Med4044", "臨床醫學總論 (III)"], ["md&ph5019", "超音波醫學"], ["HPM5022", "衛生政策與健康保險"], ["Med4020", "老年醫學臨床概論"], ["Chem2035", "有機化學實驗"], ["Med2032", "生物統計與流行病學"], ["Med3058", "寄生蟲學甲"], ["Med3054", "胚胎學下"], ["Med5007", "臨床病理討論一下"], ["Med5044", "放射線學(二)"], ["Med3065", "微生物學免疫學及實驗"], ["LS1008", "普通生物學乙下"], ["Med3064", "人與科技體驗學習(二)"], ["Med4024", "病理學甲及實驗下"], ["Med6083", "整合醫學床邊即時超音波"], ["Med3067", "解剖生理小組討論下"], ["IMP5007", "醫學電資整合創意專題(二)"], ["Med2029", "人文與醫學體驗學習(二)"], ["Med3071", "大體解剖學下"], ["LS1017", "普通生物學實驗丙"], ["Med3073", "大體解剖學實驗下"], ["Med5017", "臨床藥理學"], ["Med4041", "臨床醫學總論 (II)"], ["Med4043", "檢驗醫學下"]]}, "113-1→113-2": {"added": [["Chem2020", "有機化學"], ["Med6001", "內科學及實習甲"], ["Med3005", "環境與健康"], ["Med3012", "醫學心理學"], ["Med3052", "組織學下"], ["Med2023", "生理學甲下"], ["Med6051", "臨床核子醫學"], ["Phl1510", "哲學概論"], ["Med2033", "人工智慧與醫療科技在高齡長照的應用"], ["Med6002", "內科學及實習乙"], ["Med4046", "全球化觀點下的感染性疾病"], ["EPM5040", "臨床流行病學"], ["Med2003", "小組討論二"], ["Med4009", "藥理學實驗"], ["Med4030", "病理、藥理小組討論下"], ["Med4007", "醫學遺傳學一"], ["Med4039", "臨床醫學總論實習下"], ["Med3057", "神經解剖學"], ["Med2038", "人文與醫學體驗學習(二)"], ["Med4026", "藥理學下"], ["Med4044", "臨床醫學總論 (III)"], ["md&ph5019", "超音波醫學"], ["HPM5022", "衛生政策與健康保險"], ["Med4020", "老年醫學臨床概論"], ["Chem2035", "有機化學實驗"], ["Med2032", "生物統計與流行病學"], ["Med3058", "寄生蟲學甲"], ["Med3054", "胚胎學下"], ["Med5044", "放射線學(二)"], ["Med3065", "微生物學免疫學及實驗"], ["LS1008", "普通生物學乙下"], ["Med3064", "人與科技體驗學習(二)"], ["Med4024", "病理學甲及實驗下"], ["Med6058", "進階醫學研究甲"], ["Med6083", "整合醫學床邊即時超音波"], ["Med3067", "解剖生理小組討論下"], ["IMP5007", "醫學電資整合創意專題(二)"], ["Med3071", "大體解剖學下"], ["Med3073", "大體解剖學實驗下"], ["LS1017", "普通生物學實驗丙"], ["Med5017", "臨床藥理學"], ["Med4041", "臨床醫學總論 (II)"], ["Med4043", "檢驗醫學下"]], "removed": [["Phys1008", "普通物理學乙"], ["Med2034", "高齡長照科技創新創業"], ["Med6013", "臨床倫理與法律"], ["MD&PH5024", "醫學與人文"], ["IMP5004", "智慧醫療程式設計"], ["Med2008", "醫學資源利用實習二"], ["Med4029", "病理、藥理小組討論上"], ["Med5050", "健康決策管理與分析"], ["Med2036", "醫療科技與人的對話：探索與體驗（一）"], ["Med6011", "精神醫學"], ["Med3072", "大體解剖學實驗上"], ["Phys1040", "普通物理學實驗一"], ["Chem1010", "普通化學實驗"], ["Med2002", "小組討論一"], ["Med6036", "臨床腫瘤學"], ["Med7077", "環境及職業疾病概論"], ["Med3070", "大體解剖學上"], ["Med4035", "醫療體系暨長期照護概論"], ["MD&PH5023", "醫療與社會"], ["Med4040", "臨床醫學總論(I)"], ["Chem1009", "普通化學丙"], ["Med5004", "麻醉學概論"], ["Med3066", "解剖生理小組討論上"], ["MATH1209", "微積分乙"], ["Med5051", "臨床病理討論"], ["Med2028", "人文與醫學體驗學習(一)"], ["Med4042", "檢驗醫學上"], ["Med4037", "臨床醫學總論實習上"], ["Med3010", "生物化學實驗"], ["Med3051", "組織學上"], ["Med5043", "放射線學(一)"], ["Med3009", "生物化學"], ["Psy1007", "普通心理學"], ["LS1007", "普通生物學乙上"], ["Med2007", "醫學資源利用實習一"], ["Med4025", "藥理學上"], ["Med2022", "生理學甲上"], ["Med5045", "醫學臨床技能之理論與實務"], ["Med4023", "病理學甲及實驗上"], ["Med6014", "生死學"], ["IMP5005", "醫學電資整合創意專題(一)"], ["Med3053", "胚胎學上"]]}, "113-2→114-1": {"added": [["Med6085", "急診醫學及臨床實習丙"], ["Phys1008", "普通物理學乙"], ["Med2034", "高齡長照科技創新創業"], ["MD&PH5024", "醫學與人文"], ["Med6086", "耳鼻喉科學及臨床實習乙"], ["IMP5004", "智慧醫療程式設計"], ["Med2008", "醫學資源利用實習二"], ["Med6050", "放射腫瘤學"], ["Med2039", "醫療協作-跨領域的人文探索(一)"], ["Med4029", "病理、藥理小組討論上"], ["Med5050", "健康決策管理與分析"], ["Med2036", "醫療科技與人的對話：探索與體驗（一）"], ["Med2037", "人文與醫學體驗學習(一)"], ["Med6090", "急診醫學及臨床實習乙"], ["Med3072", "大體解剖學實驗上"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med7001", "內科臨床實習"], ["Phys1040", "普通物理學實驗一"], ["Med2002", "小組討論一"], ["Med0006", "服務學習甲"], ["Med6036", "臨床腫瘤學"], ["Chem1010", "普通化學實驗"], ["Med6092", "復健科學及臨床實習乙"], ["Med6087", "泌尿科學及臨床實習乙"], ["Med7077", "環境及職業疾病概論"], ["Med3070", "大體解剖學上"], ["Med4035", "醫療體系暨長期照護概論"], ["MD&PH5023", "醫療與社會"], ["Med7006", "外科臨床實習"], ["Med4040", "臨床醫學總論(I)"], ["LAW4270", "醫療法律責任"], ["Chem1009", "普通化學丙"], ["Med5004", "麻醉學概論"], ["Med3066", "解剖生理小組討論上"], ["MATH1209", "微積分乙"], ["Med0007", "服務學習乙"], ["Med6091", "麻醉科學及臨床實習乙"], ["Med5051", "臨床病理討論"], ["Med4042", "檢驗醫學上"], ["Med4037", "臨床醫學總論實習上"], ["Med3010", "生物化學實驗"], ["Med6084", "環境職業醫學及臨床實習乙"], ["Med3051", "組織學上"], ["Med5043", "放射線學(一)"], ["Med3009", "生物化學"], ["Psy1007", "普通心理學"], ["LS1007", "普通生物學乙上"], ["Med2007", "醫學資源利用實習一"], ["Med4025", "藥理學上"], ["Med2022", "生理學甲上"], ["Med5045", "醫學臨床技能之理論與實務"], ["Med4023", "病理學甲及實驗上"], ["Med6089", "內科學及臨床實習丁"], ["Med6014", "生死學"], ["IMP5005", "醫學電資整合創意專題(一)"], ["Med3053", "胚胎學上"]], "removed": [["Chem2020", "有機化學"], ["Med6001", "內科學及實習甲"], ["Med3005", "環境與健康"], ["Med3012", "醫學心理學"], ["Med3052", "組織學下"], ["Med2023", "生理學甲下"], ["Med6051", "臨床核子醫學"], ["Phl1510", "哲學概論"], ["Med2033", "人工智慧與醫療科技在高齡長照的應用"], ["Med6002", "內科學及實習乙"], ["Med4046", "全球化觀點下的感染性疾病"], ["EPM5040", "臨床流行病學"], ["Med2003", "小組討論二"], ["Med4009", "藥理學實驗"], ["Med4030", "病理、藥理小組討論下"], ["Med4007", "醫學遺傳學一"], ["Med4039", "臨床醫學總論實習下"], ["Med3057", "神經解剖學"], ["Med2038", "人文與醫學體驗學習(二)"], ["Med4026", "藥理學下"], ["Med4044", "臨床醫學總論 (III)"], ["md&ph5019", "超音波醫學"], ["Med0005", "服務學習乙"], ["HPM5022", "衛生政策與健康保險"], ["Med4020", "老年醫學臨床概論"], ["Chem2035", "有機化學實驗"], ["Med2032", "生物統計與流行病學"], ["Med3058", "寄生蟲學甲"], ["Med3054", "胚胎學下"], ["Med5044", "放射線學(二)"], ["Med3065", "微生物學免疫學及實驗"], ["LS1008", "普通生物學乙下"], ["Med3064", "人與科技體驗學習(二)"], ["Med4024", "病理學甲及實驗下"], ["Med0004", "服務學習甲"], ["Med6083", "整合醫學床邊即時超音波"], ["Med3067", "解剖生理小組討論下"], ["IMP5007", "醫學電資整合創意專題(二)"], ["Med3071", "大體解剖學下"], ["Med3073", "大體解剖學實驗下"], ["LS1017", "普通生物學實驗丙"], ["Med5017", "臨床藥理學"], ["Med6058", "進階醫學研究甲"], ["Soc1027", "社會學"], ["Med4041", "臨床醫學總論 (II)"], ["Med4043", "檢驗醫學下"]]}, "114-1→114-2": {"added": [["Med7008", "麻醉科臨床實習丙"], ["Chem2020", "有機化學"], ["Med3005", "環境與健康"], ["Med6051", "臨床核子醫學"], ["Med3012", "醫學心理學"], ["Med3052", "組織學下"], ["Med2023", "生理學甲下"], ["Med3074", "醫療科技與人的對話:探索與體驗(二)"], ["Phl1510", "哲學概論"], ["Med2040", "醫療協作-跨領域的人文探索(二)"], ["Med4046", "全球化觀點下的感染性疾病"], ["Med7014", "婦產科臨床實習乙"], ["EPM5040", "臨床流行病學"], ["Med2003", "小組討論二"], ["Med4009", "藥理學實驗"], ["Med4030", "病理、藥理小組討論下"], ["Med4039", "臨床醫學總論實習下"], ["Med4007", "醫學遺傳學一"], ["Med3057", "神經解剖學"], ["Med6088", "精神科學及臨床實習乙"], ["Med7027", "小兒科臨床實習乙"], ["Med2038", "人文與醫學體驗學習(二)"], ["Med7030", "放射線科臨床實習丙"], ["Med4026", "藥理學下"], ["Med4044", "臨床醫學總論 (III)"], ["md&ph5019", "超音波醫學"], ["Med4020", "老年醫學臨床概論"], ["HPM5022", "衛生政策與健康保險"], ["Chem2035", "有機化學實驗"], ["Med2032", "生物統計與流行病學"], ["IMP5006", "智慧醫療程式設計 (01)、(02)"], ["Med3058", "寄生蟲學甲"], ["Med3054", "胚胎學下"], ["Med5044", "放射線學(二)"], ["Med7012", "神經科臨床實習丙"], ["Med3065", "微生物學免疫學及實驗"], ["LS1008", "普通生物學乙下"], ["Med4024", "病理學甲及實驗下"], ["Med6083", "整合醫學床邊即時超音波"], ["Med3067", "解剖生理小組討論下"], ["Med3073", "大體解剖學實驗下"], ["IMP5007", "醫學電資整合創意專題(二)"], ["LS1017", "普通生物學實驗丙"], ["Med3071", "大體解剖學下"], ["Med5017", "臨床藥理學"], ["Soc1027", "社會學"], ["Med4041", "臨床醫學總論 (II)"], ["Med4043", "檢驗醫學下"]], "removed": [["Phys1008", "普通物理學乙"], ["Med2034", "高齡長照科技創新創業"], ["MD&PH5024", "醫學與人文"], ["Med6086", "耳鼻喉科學及臨床實習乙"], ["IMP5004", "智慧醫療程式設計"], ["Med2008", "醫學資源利用實習二"], ["Med6050", "放射腫瘤學"], ["Med2039", "醫療協作-跨領域的人文探索(一)"], ["Med4029", "病理、藥理小組討論上"], ["Med5050", "健康決策管理與分析"], ["Med2036", "醫療科技與人的對話：探索與體驗（一）"], ["Med2037", "人文與醫學體驗學習(一)"], ["Med3072", "大體解剖學實驗上"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med7001", "內科臨床實習"], ["Phys1040", "普通物理學實驗一"], ["Med2002", "小組討論一"], ["Chem1010", "普通化學實驗"], ["Med6036", "臨床腫瘤學"], ["Med7077", "環境及職業疾病概論"], ["Med3070", "大體解剖學上"], ["Med4035", "醫療體系暨長期照護概論"], ["MD&PH5023", "醫療與社會"], ["Med7006", "外科臨床實習"], ["Med4040", "臨床醫學總論(I)"], ["LAW4270", "醫療法律責任"], ["Chem1009", "普通化學丙"], ["Med5004", "麻醉學概論"], ["Med3066", "解剖生理小組討論上"], ["MATH1209", "微積分乙"], ["Med0007", "服務學習乙"], ["Med5051", "臨床病理討論"], ["Med4042", "檢驗醫學上"], ["Med4037", "臨床醫學總論實習上"], ["Med3010", "生物化學實驗"], ["Med3051", "組織學上"], ["Med5043", "放射線學(一)"], ["Med3009", "生物化學"], ["Psy1007", "普通心理學"], ["LS1007", "普通生物學乙上"], ["Med2007", "醫學資源利用實習一"], ["Med4025", "藥理學上"], ["Med2022", "生理學甲上"], ["Med5045", "醫學臨床技能之理論與實務"], ["Med4023", "病理學甲及實驗上"], ["Med6014", "生死學"], ["IMP5005", "醫學電資整合創意專題(一)"], ["Med3053", "胚胎學上"]]}}, "yoy": {"112-1→113-1": {"added": [["Med6011", "精神醫學"], ["Med5051", "臨床病理討論"], ["Med2034", "高齡長照科技創新創業"], ["Med2007", "醫學資源利用實習一"], ["Med6013", "臨床倫理與法律"], ["Med2036", "醫療科技與人的對話：探索與體驗（一）"]], "removed": [["Med5006", "臨床病理討論一上"], ["Med5003", "外科學"], ["Med4045", "人工智慧在醫療領域的應用及實作開發"], ["Med6050", "放射腫瘤學"], ["Med5002", "內科學"], ["Med3063", "人與科技體驗學習(一)"]]}, "113-1→114-1": {"added": [["Med2037", "人文與醫學體驗學習(一)"], ["Med6090", "急診醫學及臨床實習乙"], ["Med6091", "麻醉科學及臨床實習乙"], ["Med0007", "服務學習乙"], ["Med6085", "急診醫學及臨床實習丙"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med7001", "內科臨床實習"], ["Med0006", "服務學習甲"], ["Med6086", "耳鼻喉科學及臨床實習乙"], ["Med6087", "泌尿科學及臨床實習乙"], ["Med6092", "復健科學及臨床實習乙"], ["Med6050", "放射腫瘤學"], ["Med6089", "內科學及臨床實習丁"], ["Med2039", "醫療協作-跨領域的人文探索(一)"], ["Med7006", "外科臨床實習"], ["Med6084", "環境職業醫學及臨床實習乙"], ["LAW4270", "醫療法律責任"]], "removed": [["Med6011", "精神醫學"], ["Med2028", "人文與醫學體驗學習(一)"], ["Med0004", "服務學習甲"], ["Med0005", "服務學習乙"], ["Med6013", "臨床倫理與法律"], ["Soc1027", "社會學"]]}, "112-2→113-2": {"added": [["Med6001", "內科學及實習甲"], ["Med6058", "進階醫學研究甲"], ["Med2033", "人工智慧與醫療科技在高齡長照的應用"], ["Med6002", "內科學及實習乙"], ["Med2038", "人文與醫學體驗學習(二)"]], "removed": [["Med5007", "臨床病理討論一下"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med2029", "人文與醫學體驗學習(二)"]]}, "113-2→114-2": {"added": [["Med6090", "急診醫學及臨床實習乙"], ["Med7008", "麻醉科臨床實習丙"], ["Med6091", "麻醉科學及臨床實習乙"], ["Med6085", "急診醫學及臨床實習丙"], ["Med0006", "服務學習甲"], ["Med3074", "醫療科技與人的對話:探索與體驗(二)"], ["Med6089", "內科學及臨床實習丁"], ["Med6087", "泌尿科學及臨床實習乙"], ["Med6092", "復健科學及臨床實習乙"], ["Med2040", "醫療協作-跨領域的人文探索(二)"], ["Med6088", "精神科學及臨床實習乙"], ["Med7027", "小兒科臨床實習乙"], ["IMP5006", "智慧醫療程式設計 (01)、(02)"], ["Med7030", "放射線科臨床實習丙"], ["Med6084", "環境職業醫學及臨床實習乙"], ["Med7012", "神經科臨床實習丙"], ["Med7014", "婦產科臨床實習乙"]], "removed": [["Med6001", "內科學及實習甲"], ["Med3064", "人與科技體驗學習(二)"], ["Med0005", "服務學習乙"], ["Med0004", "服務學習甲"], ["Med6058", "進階醫學研究甲"], ["Med2033", "人工智慧與醫療科技在高齡長照的應用"], ["Med6002", "內科學及實習乙"]]}, "112-1→114-1": {"added": [["Med6085", "急診醫學及臨床實習丙"], ["Med2034", "高齡長照科技創新創業"], ["Med6086", "耳鼻喉科學及臨床實習乙"], ["Med2039", "醫療協作-跨領域的人文探索(一)"], ["Med2036", "醫療科技與人的對話：探索與體驗（一）"], ["Med2037", "人文與醫學體驗學習(一)"], ["Med6090", "急診醫學及臨床實習乙"], ["Med4048", "靈性關懷的理論與臨床實務"], ["Med7001", "內科臨床實習"], ["Med0006", "服務學習甲"], ["Med6087", "泌尿科學及臨床實習乙"], ["Med6092", "復健科學及臨床實習乙"], ["Med7006", "外科臨床實習"], ["LAW4270", "醫療法律責任"], ["Med6091", "麻醉科學及臨床實習乙"], ["Med0007", "服務學習乙"], ["Med5051", "臨床病理討論"], ["Med6084", "環境職業醫學及臨床實習乙"], ["Med2007", "醫學資源利用實習一"], ["Med6089", "內科學及臨床實習丁"]], "removed": [["Med2028", "人文與醫學體驗學習(一)"], ["Med5006", "臨床病理討論一上"], ["Med0005", "服務學習乙"], ["Med0004", "服務學習甲"], ["Med5003", "外科學"], ["Med4045", "人工智慧在醫療領域的應用及實作開發"], ["Med5002", "內科學"], ["Soc1027", "社會學"], ["Med3063", "人與科技體驗學習(一)"]]}, "112-2→114-2": {"added": [["Med6090", "急診醫學及臨床實習乙"], ["Med7008", "麻醉科臨床實習丙"], ["Med6091", "麻醉科學及臨床實習乙"], ["Med6085", "急診醫學及臨床實習丙"], ["Med0006", "服務學習甲"], ["Med3074", "醫療科技與人的對話:探索與體驗(二)"], ["Med6089", "內科學及臨床實習丁"], ["Med6087", "泌尿科學及臨床實習乙"], ["Med6092", "復健科學及臨床實習乙"], ["IMP5006", "智慧醫療程式設計 (01)、(02)"], ["Med2040", "醫療協作-跨領域的人文探索(二)"], ["Med6088", "精神科學及臨床實習乙"], ["Med7027", "小兒科臨床實習乙"], ["Med2038", "人文與醫學體驗學習(二)"], ["Med7030", "放射線科臨床實習丙"], ["Med6084", "環境職業醫學及臨床實習乙"], ["Med7012", "神經科臨床實習丙"], ["Med7014", "婦產科臨床實習乙"]], "removed": [["Med4048", "靈性關懷的理論與臨床實務"], ["Med3064", "人與科技體驗學習(二)"], ["Med0004", "服務學習甲"], ["Med0005", "服務學習乙"], ["Med2029", "人文與醫學體驗學習(二)"], ["Med5007", "臨床病理討論一下"]]}}, "matrix": {"chem1009": {"code": "Chem1009", "name": "普通化學丙", "sems": {"112-1": {"name": "普通化學丙", "type": "必帶", "teacher": "周必泰"}, "113-1": {"name": "普通化學丙", "type": "必帶", "teacher": "周必泰"}, "114-1": {"name": "普通化學丙", "type": "必帶", "teacher": "周必泰"}}}, "chem1010": {"code": "Chem1010", "name": "普通化學實驗", "sems": {"112-1": {"name": "普通化學實驗", "type": "必修", "teacher": "林至闓"}, "113-1": {"name": "普通化學實驗", "type": "必修", "teacher": "林至闓"}, "114-1": {"name": "普通化學實驗", "type": "必修", "teacher": "林至闓"}}}, "imp5004": {"code": "IMP5004", "name": "智慧醫療程式設計", "sems": {"112-1": {"name": "智慧醫療程式設計", "type": "必修", "teacher": "陳尚澤"}, "113-1": {"name": "智慧醫療程式設計", "type": "選修", "teacher": "陳尚澤"}, "114-1": {"name": "智慧醫療程式設計", "type": "必修", "teacher": "陳尚澤"}}}, "imp5005": {"code": "IMP5005", "name": "醫學電資整合創意專題(一)", "sems": {"112-1": {"name": "醫學電資整合創意專題(一)", "type": "必修", "teacher": "林忠緯"}, "113-1": {"name": "醫學電資整合創意專題(一)", "type": "選修", "teacher": "林忠緯"}, "114-1": {"name": "醫學電資整合創意專題(一)", "type": "選修", "teacher": "林忠緯"}}}, "ls1007": {"code": "LS1007", "name": "普通生物學乙上", "sems": {"112-1": {"name": "普通生物學乙上", "type": "必帶", "teacher": "朱家瑩"}, "113-1": {"name": "普通生物學乙上", "type": "必帶", "teacher": "朱家瑩"}, "114-1": {"name": "普通生物學乙上", "type": "必帶", "teacher": "朱家瑩"}}}, "math1209": {"code": "MATH1209", "name": "微積分乙", "sems": {"112-1": {"name": "微積分乙", "type": "必帶", "teacher": "崔茂培"}, "113-1": {"name": "微積分乙", "type": "必帶", "teacher": "林太家"}, "114-1": {"name": "微積分乙", "type": "必帶", "teacher": "陳俊全"}}}, "md&ph5023": {"code": "MD&PH5023", "name": "醫療與社會", "sems": {"112-1": {"name": "醫療與社會", "type": "選修", "teacher": "朱宗信"}, "113-1": {"name": "醫療與社會", "type": "選修", "teacher": "朱宗信"}, "114-1": {"name": "醫療與社會", "type": "選修", "teacher": "朱宗信"}}}, "md&ph5024": {"code": "MD&PH5024", "name": "醫學與人文", "sems": {"112-1": {"name": "醫學與人文", "type": "選修", "teacher": "陳彥元"}, "113-1": {"name": "醫學與人文", "type": "選修", "teacher": "陳彥元"}, "114-1": {"name": "醫學與人文", "type": "選修", "teacher": "陳彥元"}}}, "med0004": {"code": "Med0004", "name": "服務學習甲", "sems": {"112-1": {"name": "服務學習甲", "type": "必修", "teacher": "盛望徽"}, "112-2": {"name": "服務學習甲", "type": "必修", "teacher": "盛望徽"}, "113-1": {"name": "服務學習甲", "type": "必修", "teacher": "盛望徽"}, "113-2": {"name": "服務學習甲", "type": "必修", "teacher": "盛望徽"}}}, "med0005": {"code": "Med0005", "name": "服務學習乙", "sems": {"112-1": {"name": "服務學習乙", "type": "必修", "teacher": "盛望徽"}, "112-2": {"name": "服務學習乙", "type": "必修", "teacher": "盛望徽"}, "113-1": {"name": "服務學習乙", "type": "必修", "teacher": "盛望徽"}, "113-2": {"name": "服務學習乙", "type": "必修", "teacher": "盛望徽"}}}, "med2002": {"code": "Med2002", "name": "小組討論一", "sems": {"112-1": {"name": "小組討論一", "type": "必帶", "teacher": "謝正宜"}, "113-1": {"name": "小組討論一", "type": "必帶", "teacher": "許巍鐘"}, "114-1": {"name": "小組討論一", "type": "必帶", "teacher": "許巍鐘"}}}, "med2008": {"code": "Med2008", "name": "醫學資源利用實習二", "sems": {"112-1": {"name": "醫學資源利用實習二", "type": "選修", "teacher": "盛望徽"}, "113-1": {"name": "醫學資源利用實習二", "type": "選修", "teacher": "盛望徽"}, "114-1": {"name": "醫學資源利用實習二", "type": "選修", "teacher": "盛望徽"}}}, "med2022": {"code": "Med2022", "name": "生理學甲上", "sems": {"112-1": {"name": "生理學甲上", "type": "必帶", "teacher": "胡孟君"}, "113-1": {"name": "生理學甲上", "type": "必帶", "teacher": "張哲逢"}, "114-1": {"name": "生理學甲上", "type": "必帶", "teacher": "張哲逢"}}}, "med2028": {"code": "Med2028", "name": "人文與醫學體驗學習(一)", "sems": {"112-1": {"name": "人文與醫學體驗學習(一)", "type": "選修", "teacher": "吳造中"}, "113-1": {"name": "人文與醫學體驗學習(一)", "type": "選修", "teacher": "邱晏麟"}}}, "med3009": {"code": "Med3009", "name": "生物化學", "sems": {"112-1": {"name": "生物化學", "type": "必帶", "teacher": "李明學"}, "113-1": {"name": "生物化學", "type": "必帶", "teacher": "李明學"}, "114-1": {"name": "生物化學", "type": "必帶", "teacher": "余明俊"}}}, "med3010": {"code": "Med3010", "name": "生物化學實驗", "sems": {"112-1": {"name": "生物化學實驗", "type": "必帶", "teacher": "李明學"}, "113-1": {"name": "生物化學實驗", "type": "必帶", "teacher": "李明學"}, "114-1": {"name": "生物化學實驗", "type": "必帶", "teacher": "余明俊"}}}, "med3051": {"code": "Med3051", "name": "組織學上", "sems": {"112-1": {"name": "組織學上", "type": "必帶", "teacher": "李立仁"}, "113-1": {"name": "組織學上", "type": "必帶", "teacher": "李立仁"}, "114-1": {"name": "組織學上", "type": "必帶", "teacher": "廖孟琳"}}}, "med3053": {"code": "Med3053", "name": "胚胎學上", "sems": {"112-1": {"name": "胚胎學上", "type": "必帶", "teacher": "王淑慧"}, "113-1": {"name": "胚胎學上", "type": "必帶", "teacher": "王淑慧"}, "114-1": {"name": "胚胎學上", "type": "必帶", "teacher": "王淑慧"}}}, "med3063": {"code": "Med3063", "name": "人與科技體驗學習(一)", "sems": {"112-1": {"name": "人與科技體驗學習(一)", "type": "選修", "teacher": "陳慧玲"}}}, "med3066": {"code": "Med3066", "name": "解剖生理小組討論上", "sems": {"112-1": {"name": "解剖生理小組討論上", "type": "必帶", "teacher": "陳世杰"}, "113-1": {"name": "解剖生理小組討論上", "type": "必帶", "teacher": "黃俊達"}, "114-1": {"name": "解剖生理小組討論上", "type": "必帶", "teacher": "黃俊達"}}}, "med3070": {"code": "Med3070", "name": "大體解剖學上", "sems": {"112-1": {"name": "大體解剖學上", "type": "必帶", "teacher": "許書豪"}, "113-1": {"name": "大體解剖學上", "type": "必帶", "teacher": "許書豪"}, "114-1": {"name": "大體解剖學上", "type": "必帶", "teacher": "龔秀妮"}}}, "med3072": {"code": "Med3072", "name": "大體解剖學實驗上", "sems": {"112-1": {"name": "大體解剖學實驗上", "type": "必帶", "teacher": "許書豪"}, "113-1": {"name": "大體解剖學實驗上", "type": "必帶", "teacher": "許書豪"}, "114-1": {"name": "大體解剖學實驗上", "type": "必帶", "teacher": "龔秀妮"}}}, "med4023": {"code": "Med4023", "name": "病理學甲及實驗上", "sems": {"112-1": {"name": "病理學甲及實驗上", "type": "必帶", "teacher": "鄭永銘"}, "113-1": {"name": "病理學甲及實驗上", "type": "必帶", "teacher": "黃佩欣"}, "114-1": {"name": "病理學甲及實驗上", "type": "必帶", "teacher": "黃佩欣"}}}, "med4025": {"code": "Med4025", "name": "藥理學上", "sems": {"112-1": {"name": "藥理學上", "type": "必帶", "teacher": "林泰元"}, "113-1": {"name": "藥理學上", "type": "必帶", "teacher": "林泰元"}, "114-1": {"name": "藥理學上", "type": "必帶", "teacher": "楊鎧鍵"}}}, "med4029": {"code": "Med4029", "name": "病理、藥理小組討論上", "sems": {"112-1": {"name": "病理、藥理小組討論上", "type": "必帶", "teacher": "何肇基"}, "113-1": {"name": "病理、藥理小組討論上", "type": "必帶", "teacher": "何肇基"}, "114-1": {"name": "病理、藥理小組討論上", "type": "必帶", "teacher": "何肇基"}}}, "med4035": {"code": "Med4035", "name": "醫療體系暨長期照護概論", "sems": {"112-1": {"name": "醫療體系暨長期照護概論", "type": "選修", "teacher": "余忠仁"}, "113-1": {"name": "醫療體系暨長期照護概論", "type": "選修", "teacher": "余忠仁"}, "114-1": {"name": "醫療體系暨長期照護概論", "type": "選修", "teacher": "余忠仁"}}}, "med4037": {"code": "Med4037", "name": "臨床醫學總論實習上", "sems": {"112-1": {"name": "臨床醫學總論實習上", "type": "必帶", "teacher": "何奕倫"}, "113-1": {"name": "臨床醫學總論實習上", "type": "必帶", "teacher": "何奕倫"}, "114-1": {"name": "臨床醫學總論實習上", "type": "必帶", "teacher": "王振泰"}}}, "med4040": {"code": "Med4040", "name": "臨床醫學總論(I)", "sems": {"112-1": {"name": "臨床醫學總論(I)", "type": "必帶", "teacher": "何奕倫"}, "113-1": {"name": "臨床醫學總論(I)", "type": "必帶", "teacher": "何奕倫"}, "114-1": {"name": "臨床醫學總論(I)", "type": "必帶", "teacher": "王振泰"}}}, "med4042": {"code": "Med4042", "name": "檢驗醫學上", "sems": {"112-1": {"name": "檢驗醫學上", "type": "必帶", "teacher": "鄭祖耀"}, "113-1": {"name": "檢驗醫學上", "type": "必帶", "teacher": "鄭祖耀"}, "114-1": {"name": "檢驗醫學上", "type": "必帶", "teacher": "鄭祖耀"}}}, "med4045": {"code": "Med4045", "name": "人工智慧在醫療領域的應用及實作開發", "sems": {"112-1": {"name": "人工智慧在醫療領域的應用及實作開發", "type": "選修", "teacher": "王宗道"}}}, "med5000": {"code": "Med5000", "name": "門診醫學及急診醫學", "sems": {"112-1": {"name": "門診醫學及急診醫學", "type": "必修", "teacher": "蔡呈芳"}, "112-2": {"name": "門診醫學及急診醫學", "type": "必修", "teacher": "蔡呈芳"}, "113-1": {"name": "門診醫學及急診醫學", "type": "必修", "teacher": "蔡呈芳"}, "113-2": {"name": "門診醫學及急診醫學", "type": "必修", "teacher": "張維典"}, "114-1": {"name": "門診醫學及急診醫學", "type": "必修", "teacher": "蔡呈芳"}, "114-2": {"name": "門診醫學及急診醫學", "type": "必修", "teacher": "朱家瑜"}}}, "med5001": {"code": "Med5001", "name": "家庭、社會與醫療", "sems": {"112-1": {"name": "家庭、社會與醫療", "type": "必修", "teacher": "程劭儀"}, "112-2": {"name": "家庭、社會與醫療", "type": "必修", "teacher": "程劭儀"}, "113-1": {"name": "家庭、社會與醫療", "type": "必修", "teacher": "程劭儀"}, "113-2": {"name": "家庭、社會與醫療", "type": "必修", "teacher": "程劭儀"}, "114-1": {"name": "家庭、社會與醫療", "type": "必修", "teacher": "程劭儀"}, "114-2": {"name": "家庭、社會與醫療", "type": "必修", "teacher": "程劭儀"}}}, "med5002": {"code": "Med5002", "name": "內科學", "sems": {"112-1": {"name": "內科學", "type": "選修", "teacher": "何奕倫"}}}, "med5003": {"code": "Med5003", "name": "外科學", "sems": {"112-1": {"name": "外科學", "type": "選修", "teacher": "陳晉興"}}}, "med5004": {"code": "Med5004", "name": "麻醉學概論", "sems": {"112-1": {"name": "麻醉學概論", "type": "必帶", "teacher": "葉育彰"}, "113-1": {"name": "麻醉學概論", "type": "必帶", "teacher": "葉育彰"}, "114-1": {"name": "麻醉學概論", "type": "必帶", "teacher": "葉育彰"}}}, "med5006": {"code": "Med5006", "name": "臨床病理討論一上", "sems": {"112-1": {"name": "臨床病理討論一上", "type": "必帶", "teacher": "鄭永銘"}}}, "med5037": {"code": "Med5037", "name": "內科學及臨床實習甲", "sems": {"112-1": {"name": "內科學及臨床實習甲", "type": "必修", "teacher": "何奕倫"}, "112-2": {"name": "內科學及臨床實習甲", "type": "必修", "teacher": "何奕倫"}, "113-1": {"name": "內科學及臨床實習甲", "type": "必修", "teacher": "何奕倫"}, "113-2": {"name": "內科學及臨床實習甲", "type": "必修", "teacher": "何奕倫"}, "114-1": {"name": "內科學及臨床實習甲", "type": "必修", "teacher": "王振泰"}, "114-2": {"name": "內科學及臨床實習甲", "type": "必修", "teacher": "王振泰"}}}, "med5038": {"code": "Med5038", "name": "外科學及臨床實習甲", "sems": {"112-1": {"name": "外科學及臨床實習甲", "type": "必修", "teacher": "陳晉興"}, "112-2": {"name": "外科學及臨床實習甲", "type": "必修", "teacher": "陳晉興"}, "113-1": {"name": "外科學及臨床實習甲", "type": "必修", "teacher": "陳晉興"}, "113-2": {"name": "外科學及臨床實習甲", "type": "必修", "teacher": "陳晉興"}, "114-1": {"name": "外科學及臨床實習甲", "type": "必修", "teacher": "陳晉興"}, "114-2": {"name": "外科學及臨床實習甲", "type": "必修", "teacher": "陳晉興"}}}, "med5039": {"code": "Med5039", "name": "婦產科學及臨床實習", "sems": {"112-1": {"name": "婦產科學及臨床實習", "type": "必修", "teacher": "楊政憲"}, "112-2": {"name": "婦產科學及臨床實習", "type": "必修", "teacher": "楊政憲"}, "113-1": {"name": "婦產科學及臨床實習", "type": "必修", "teacher": "楊政憲"}, "113-2": {"name": "婦產科學及臨床實習", "type": "必修", "teacher": "楊政憲"}, "114-1": {"name": "婦產科學及臨床實習", "type": "必修", "teacher": "楊政憲"}, "114-2": {"name": "婦產科學及臨床實習", "type": "必修", "teacher": "楊政憲"}}}, "med5040": {"code": "Med5040", "name": "復健科學及臨床實習", "sems": {"112-1": {"name": "復健科學及臨床實習", "type": "必修", "teacher": "梁蕙雯"}, "112-2": {"name": "復健科學及臨床實習", "type": "必修", "teacher": "梁蕙雯"}, "113-1": {"name": "復健科學及臨床實習", "type": "必修", "teacher": "梁蕙雯"}, "113-2": {"name": "復健科學及臨床實習", "type": "必修", "teacher": "梁蕙雯"}, "114-1": {"name": "復健科學及臨床實習", "type": "必修", "teacher": "梁蕙雯"}, "114-2": {"name": "復健科學及臨床實習", "type": "必修", "teacher": "梁蕙雯"}}}, "med5041": {"code": "Med5041", "name": "神經科學及臨床實習", "sems": {"112-1": {"name": "神經科學及臨床實習", "type": "必修", "teacher": "鄭建興"}, "112-2": {"name": "神經科學及臨床實習", "type": "必修", "teacher": "鄭建興"}, "113-1": {"name": "神經科學及臨床實習", "type": "必修", "teacher": "鄭建興"}, "113-2": {"name": "神經科學及臨床實習", "type": "必修", "teacher": "鄭建興"}, "114-1": {"name": "神經科學及臨床實習", "type": "必修", "teacher": "鄭建興"}, "114-2": {"name": "神經科學及臨床實習", "type": "必修", "teacher": "鄭建興"}}}, "med5043": {"code": "Med5043", "name": "放射線學(一)", "sems": {"112-1": {"name": "放射線學(一)", "type": "必帶", "teacher": "陳世杰"}, "113-1": {"name": "放射線學(一)", "type": "必帶", "teacher": "陳世杰"}, "114-1": {"name": "放射線學(一)", "type": "必帶", "teacher": "陳世杰"}}}, "med5045": {"code": "Med5045", "name": "醫學臨床技能之理論與實務", "sems": {"112-1": {"name": "醫學臨床技能之理論與實務", "type": "必帶", "teacher": "盛望徽"}, "113-1": {"name": "醫學臨床技能之理論與實務", "type": "必帶", "teacher": "陳慧玲"}, "114-1": {"name": "醫學臨床技能之理論與實務", "type": "必帶", "teacher": "陳慧玲"}}}, "med5050": {"code": "Med5050", "name": "健康決策管理與分析", "sems": {"112-1": {"name": "健康決策管理與分析", "type": "選修", "teacher": "許博欽"}, "113-1": {"name": "健康決策管理與分析", "type": "選修", "teacher": "許  駿"}, "114-1": {"name": "健康決策管理與分析", "type": "選修", "teacher": "許  駿"}}}, "med6014": {"code": "Med6014", "name": "生死學", "sems": {"112-1": {"name": "生死學", "type": "必修", "teacher": "陳慧玲"}, "113-1": {"name": "生死學", "type": "必修", "teacher": "陳慧玲"}, "114-1": {"name": "生死學", "type": "必修", "teacher": "陳慧玲"}}}, "med6028": {"code": "Med6028", "name": "醫學士論文", "sems": {"112-1": {"name": "醫學士論文", "type": "選修", "teacher": "盛望徽"}, "112-2": {"name": "醫學士論文", "type": "選修", "teacher": "盛望徽"}, "113-1": {"name": "醫學士論文", "type": "選修", "teacher": "盛望徽"}, "113-2": {"name": "醫學士論文", "type": "選修", "teacher": "盛望徽"}, "114-1": {"name": "醫學士論文", "type": "選修", "teacher": "盛望徽"}, "114-2": {"name": "醫學士論文", "type": "選修", "teacher": "盛望徽"}}}, "med6036": {"code": "Med6036", "name": "臨床腫瘤學", "sems": {"112-1": {"name": "臨床腫瘤學", "type": "選修", "teacher": "葉坤輝"}, "113-1": {"name": "臨床腫瘤學", "type": "選修", "teacher": "葉坤輝"}, "114-1": {"name": "臨床腫瘤學", "type": "選修", "teacher": "葉坤輝"}}}, "med6050": {"code": "Med6050", "name": "放射腫瘤學", "sems": {"112-1": {"name": "放射腫瘤學", "type": "選修", "teacher": "成佳憲"}, "114-1": {"name": "放射腫瘤學", "type": "選修", "teacher": "成佳憲"}}}, "med6060": {"code": "Med6060", "name": "內科學及臨床實習乙", "sems": {"112-1": {"name": "內科學及臨床實習乙", "type": "必修", "teacher": "何奕倫"}, "112-2": {"name": "內科學及臨床實習乙", "type": "選修", "teacher": "何奕倫"}, "113-1": {"name": "內科學及臨床實習乙", "type": "必修", "teacher": "何奕倫"}, "113-2": {"name": "內科學及臨床實習乙", "type": "選修", "teacher": "何奕倫"}, "114-1": {"name": "內科學及臨床實習乙", "type": "必修", "teacher": "王振泰"}, "114-2": {"name": "內科學及臨床實習乙", "type": "選修", "teacher": "王振泰"}}}, "med6061": {"code": "Med6061", "name": "外科學及臨床實習乙", "sems": {"112-1": {"name": "外科學及臨床實習乙", "type": "必修", "teacher": "陳晉興"}, "112-2": {"name": "外科學及臨床實習乙", "type": "必修", "teacher": "陳晉興"}, "113-1": {"name": "外科學及臨床實習乙", "type": "必修", "teacher": "陳晉興"}, "113-2": {"name": "外科學及臨床實習乙", "type": "必修", "teacher": "陳晉興"}, "114-1": {"name": "外科學及臨床實習乙", "type": "必修", "teacher": "陳晉興"}, "114-2": {"name": "外科學及臨床實習乙", "type": "必修", "teacher": "陳晉興"}}}, "med6062": {"code": "Med6062", "name": "小兒科學及臨床實習", "sems": {"112-1": {"name": "小兒科學及臨床實習", "type": "必修", "teacher": "李旺祚"}, "112-2": {"name": "小兒科學及臨床實習", "type": "必修", "teacher": "李旺祚"}, "113-1": {"name": "小兒科學及臨床實習", "type": "必修", "teacher": "李旺祚"}, "113-2": {"name": "小兒科學及臨床實習", "type": "必修", "teacher": "李旺祚"}, "114-1": {"name": "小兒科學及臨床實習", "type": "必修", "teacher": "李旺祚"}, "114-2": {"name": "小兒科學及臨床實習", "type": "必修", "teacher": "李旺祚"}}}, "med6063": {"code": "Med6063", "name": "內科學及臨床實習丙", "sems": {"112-1": {"name": "內科學及臨床實習丙", "type": "選修", "teacher": "何奕倫"}, "112-2": {"name": "內科學及臨床實習丙", "type": "選修", "teacher": "何奕倫"}, "113-1": {"name": "內科學及臨床實習丙", "type": "選修", "teacher": "何奕倫"}, "113-2": {"name": "內科學及臨床實習丙", "type": "選修", "teacher": "何奕倫"}, "114-1": {"name": "內科學及臨床實習丙", "type": "選修", "teacher": "王振泰"}, "114-2": {"name": "內科學及臨床實習丙", "type": "選修", "teacher": "王振泰"}}}, "med6065": {"code": "Med6065", "name": "泌尿科學及臨床實習", "sems": {"112-1": {"name": "泌尿科學及臨床實習", "type": "選修", "teacher": "闕士傑"}, "112-2": {"name": "泌尿科學及臨床實習", "type": "選修", "teacher": "闕士傑"}, "113-1": {"name": "泌尿科學及臨床實習", "type": "選修", "teacher": "闕士傑"}, "113-2": {"name": "泌尿科學及臨床實習", "type": "選修", "teacher": "闕士傑"}, "114-1": {"name": "泌尿科學及臨床實習", "type": "選修", "teacher": "闕士傑"}, "114-2": {"name": "泌尿科學及臨床實習", "type": "選修", "teacher": "闕士傑"}}}, "med6066": {"code": "Med6066", "name": "骨科學及臨床實習", "sems": {"112-1": {"name": "骨科學及臨床實習", "type": "選修", "teacher": "王至弘"}, "112-2": {"name": "骨科學及臨床實習", "type": "選修", "teacher": "王廷明"}, "113-1": {"name": "骨科學及臨床實習", "type": "選修", "teacher": "王廷明"}, "113-2": {"name": "骨科學及臨床實習", "type": "選修", "teacher": "王廷明"}, "114-1": {"name": "骨科學及臨床實習", "type": "選修", "teacher": "王廷明"}, "114-2": {"name": "骨科學及臨床實習", "type": "選修", "teacher": "王廷明"}}}, "med6067": {"code": "Med6067", "name": "眼科學及臨床實習", "sems": {"112-1": {"name": "眼科學及臨床實習", "type": "選修", "teacher": "王一中"}, "112-2": {"name": "眼科學及臨床實習", "type": "選修", "teacher": "王一中"}, "113-1": {"name": "眼科學及臨床實習", "type": "選修", "teacher": "王一中"}, "113-2": {"name": "眼科學及臨床實習", "type": "選修", "teacher": "王一中"}, "114-1": {"name": "眼科學及臨床實習", "type": "選修", "teacher": "陳偉勵"}, "114-2": {"name": "眼科學及臨床實習", "type": "選修", "teacher": "陳偉勵"}}}, "med6068": {"code": "Med6068", "name": "皮膚科學及臨床實習", "sems": {"112-1": {"name": "皮膚科學及臨床實習", "type": "選修", "teacher": "蔡呈芳"}, "112-2": {"name": "皮膚科學及臨床實習", "type": "選修", "teacher": "蔡呈芳"}, "113-1": {"name": "皮膚科學及臨床實習", "type": "選修", "teacher": "蔡呈芳"}, "113-2": {"name": "皮膚科學及臨床實習", "type": "選修", "teacher": "蔡呈芳"}, "114-1": {"name": "皮膚科學及臨床實習", "type": "選修", "teacher": "朱家瑜"}, "114-2": {"name": "皮膚科學及臨床實習", "type": "選修", "teacher": "朱家瑜"}}}, "med6069": {"code": "Med6069", "name": "耳鼻喉科學及臨床實習", "sems": {"112-1": {"name": "耳鼻喉科學及臨床實習", "type": "選修", "teacher": "柯政郁"}, "112-2": {"name": "耳鼻喉科學及臨床實習", "type": "選修", "teacher": "劉殿楨"}, "113-1": {"name": "耳鼻喉科學及臨床實習", "type": "選修", "teacher": "柯政郁"}, "113-2": {"name": "耳鼻喉科學及臨床實習", "type": "選修", "teacher": "劉殿楨"}, "114-1": {"name": "耳鼻喉科學及臨床實習", "type": "選修", "teacher": "劉殿楨"}, "114-2": {"name": "耳鼻喉科學及臨床實習", "type": "選修", "teacher": "劉殿楨"}}}, "med6070": {"code": "Med6070", "name": "麻醉科學及臨床實習", "sems": {"112-1": {"name": "麻醉科學及臨床實習", "type": "選修", "teacher": "葉育彰"}, "112-2": {"name": "麻醉科學及臨床實習", "type": "選修", "teacher": "葉育彰"}, "113-1": {"name": "麻醉科學及臨床實習", "type": "選修", "teacher": "葉育彰"}, "113-2": {"name": "麻醉科學及臨床實習", "type": "選修", "teacher": "葉育彰"}, "114-1": {"name": "麻醉科學及臨床實習", "type": "選修", "teacher": "葉育彰"}, "114-2": {"name": "麻醉科學及臨床實習", "type": "選修", "teacher": "葉育彰"}}}, "med6071": {"code": "Med6071", "name": "家庭醫學及臨床實習", "sems": {"112-1": {"name": "家庭醫學及臨床實習", "type": "選修", "teacher": "程劭儀"}, "112-2": {"name": "家庭醫學及臨床實習", "type": "必修", "teacher": "程劭儀"}, "113-1": {"name": "家庭醫學及臨床實習", "type": "選修", "teacher": "程劭儀"}, "113-2": {"name": "家庭醫學及臨床實習", "type": "必修", "teacher": "程劭儀"}, "114-1": {"name": "家庭醫學及臨床實習", "type": "選修", "teacher": "程劭儀"}, "114-2": {"name": "家庭醫學及臨床實習", "type": "必修", "teacher": "程劭儀"}}}, "med6072": {"code": "Med6072", "name": "放射線學及臨床實習", "sems": {"112-1": {"name": "放射線學及臨床實習", "type": "選修", "teacher": "陳世杰"}, "112-2": {"name": "放射線學及臨床實習", "type": "選修", "teacher": "陳世杰"}, "113-1": {"name": "放射線學及臨床實習", "type": "選修", "teacher": "陳世杰"}, "113-2": {"name": "放射線學及臨床實習", "type": "選修", "teacher": "陳世杰"}, "114-1": {"name": "放射線學及臨床實習", "type": "選修", "teacher": "陳世杰"}, "114-2": {"name": "放射線學及臨床實習", "type": "選修", "teacher": "陳世杰"}}}, "med6073": {"code": "Med6073", "name": "檢驗醫學、病理學及臨床實習", "sems": {"112-1": {"name": "檢驗醫學、病理學及臨床實習", "type": "選修", "teacher": "鄭祖耀"}, "112-2": {"name": "檢驗醫學、病理學及臨床實習", "type": "選修", "teacher": "鄭祖耀"}, "113-1": {"name": "檢驗醫學、病理學及臨床實習", "type": "選修", "teacher": "鄭祖耀"}, "113-2": {"name": "檢驗醫學、病理學及臨床實習", "type": "選修", "teacher": "鄭祖耀"}, "114-1": {"name": "檢驗醫學、病理學及臨床實習", "type": "選修", "teacher": "鄭祖耀"}, "114-2": {"name": "檢驗醫學、病理學及臨床實習", "type": "選修", "teacher": "鄭祖耀"}}}, "med6074": {"code": "Med6074", "name": "腫瘤醫學及臨床實習", "sems": {"112-1": {"name": "腫瘤醫學及臨床實習", "type": "選修", "teacher": "葉坤輝"}, "112-2": {"name": "腫瘤醫學及臨床實習", "type": "選修", "teacher": "葉坤輝"}, "113-1": {"name": "腫瘤醫學及臨床實習", "type": "選修", "teacher": "葉坤輝"}, "113-2": {"name": "腫瘤醫學及臨床實習", "type": "選修", "teacher": "葉坤輝"}, "114-1": {"name": "腫瘤醫學及臨床實習", "type": "選修", "teacher": "葉坤輝"}, "114-2": {"name": "腫瘤醫學及臨床實習", "type": "選修", "teacher": "葉坤輝"}}}, "med6075": {"code": "Med6075", "name": "急診醫學及臨床實習", "sems": {"112-1": {"name": "急診醫學及臨床實習", "type": "選修", "teacher": "黃建華"}, "112-2": {"name": "急診醫學及臨床實習", "type": "選修", "teacher": "黃建華"}, "113-1": {"name": "急診醫學及臨床實習", "type": "選修", "teacher": "黃建華"}, "113-2": {"name": "急診醫學及臨床實習", "type": "選修", "teacher": "張維典"}, "114-1": {"name": "急診醫學及臨床實習", "type": "選修", "teacher": "張維典"}, "114-2": {"name": "急診醫學及臨床實習", "type": "選修", "teacher": "張維典"}}}, "med6076": {"code": "Med6076", "name": "環境職業醫學及臨床實習", "sems": {"112-1": {"name": "環境職業醫學及臨床實習", "type": "選修", "teacher": "蘇大成"}, "112-2": {"name": "環境職業醫學及臨床實習", "type": "選修", "teacher": "蘇大成"}, "113-1": {"name": "環境職業醫學及臨床實習", "type": "選修", "teacher": "陳啟信"}, "113-2": {"name": "環境職業醫學及臨床實習", "type": "選修", "teacher": "陳啟信"}, "114-1": {"name": "環境職業醫學及臨床實習", "type": "選修", "teacher": "陳啟信"}, "114-2": {"name": "環境職業醫學及臨床實習", "type": "選修", "teacher": "陳啟信"}}}, "med6077": {"code": "Med6077", "name": "進階醫學研究", "sems": {"112-1": {"name": "進階醫學研究", "type": "選修", "teacher": "盛望徽"}, "112-2": {"name": "進階醫學研究", "type": "選修", "teacher": "盛望徽"}, "113-1": {"name": "進階醫學研究", "type": "選修", "teacher": "盛望徽"}, "113-2": {"name": "進階醫學研究", "type": "選修", "teacher": "盛望徽"}, "114-1": {"name": "進階醫學研究", "type": "選修", "teacher": "盛望徽"}, "114-2": {"name": "進階醫學研究", "type": "選修", "teacher": "盛望徽"}}}, "med6078": {"code": "Med6078", "name": "國際學習甲", "sems": {"112-1": {"name": "國際學習甲", "type": "選修", "teacher": "盛望徽"}, "112-2": {"name": "國際學習甲", "type": "選修", "teacher": "盛望徽"}, "113-1": {"name": "國際學習甲", "type": "選修", "teacher": "盛望徽"}, "113-2": {"name": "國際學習甲", "type": "選修", "teacher": "盛望徽"}, "114-1": {"name": "國際學習甲", "type": "選修", "teacher": "盛望徽"}, "114-2": {"name": "國際學習甲", "type": "選修", "teacher": "盛望徽"}}}, "med6079": {"code": "Med6079", "name": "國際學習乙", "sems": {"112-1": {"name": "國際學習乙", "type": "選修", "teacher": "盛望徽"}, "112-2": {"name": "國際學習乙", "type": "選修", "teacher": "盛望徽"}, "113-1": {"name": "國際學習乙", "type": "選修", "teacher": "盛望徽"}, "113-2": {"name": "國際學習乙", "type": "選修", "teacher": "盛望徽"}, "114-1": {"name": "國際學習乙", "type": "選修", "teacher": "盛望徽"}, "114-2": {"name": "國際學習乙", "type": "選修", "teacher": "盛望徽"}}}, "med6080": {"code": "Med6080", "name": "精神科學及臨床實習", "sems": {"112-1": {"name": "精神科學及臨床實習", "type": "必修", "teacher": "黃宗正"}, "112-2": {"name": "精神科學及臨床實習", "type": "必修", "teacher": "黃宗正"}, "113-1": {"name": "精神科學及臨床實習", "type": "必修", "teacher": "商志雍"}, "113-2": {"name": "精神科學及臨床實習", "type": "必修", "teacher": "商志雍"}, "114-1": {"name": "精神科學及臨床實習", "type": "必修", "teacher": "商志雍"}, "114-2": {"name": "精神科學及臨床實習", "type": "必修", "teacher": "商志雍"}}}, "med6081": {"code": "Med6081", "name": "臨床倫理與法律", "sems": {"112-1": {"name": "臨床倫理與法律", "type": "必修", "teacher": "盛望徽"}, "112-2": {"name": "臨床倫理與法律", "type": "必修", "teacher": "盛望徽"}, "113-1": {"name": "臨床倫理與法律", "type": "必修", "teacher": "盛望徽"}, "113-2": {"name": "臨床倫理與法律", "type": "必修", "teacher": "盛望徽"}, "114-1": {"name": "臨床倫理與法律", "type": "必修", "teacher": "盛望徽"}, "114-2": {"name": "臨床倫理與法律", "type": "必修", "teacher": "盛望徽"}}}, "med6082": {"code": "Med6082", "name": "老年醫學及臨床實習", "sems": {"112-1": {"name": "老年醫學及臨床實習", "type": "選修", "teacher": "林坤霈"}, "112-2": {"name": "老年醫學及臨床實習", "type": "選修", "teacher": "林坤霈"}, "113-1": {"name": "老年醫學及臨床實習", "type": "選修", "teacher": "蔡佳醍"}, "113-2": {"name": "老年醫學及臨床實習", "type": "選修", "teacher": "林坤霈"}, "114-1": {"name": "老年醫學及臨床實習", "type": "選修", "teacher": "林坤霈"}, "114-2": {"name": "老年醫學及臨床實習", "type": "選修", "teacher": "林坤霈"}}}, "med7077": {"code": "Med7077", "name": "環境及職業疾病概論", "sems": {"112-1": {"name": "環境及職業疾病概論", "type": "選修", "teacher": "蘇大成"}, "113-1": {"name": "環境及職業疾病概論", "type": "選修", "teacher": "蘇大成"}, "114-1": {"name": "環境及職業疾病概論", "type": "選修", "teacher": "林亮瑜"}}}, "phys1008": {"code": "Phys1008", "name": "普通物理學乙", "sems": {"112-1": {"name": "普通物理學乙", "type": "必帶", "teacher": "石明豐"}, "113-1": {"name": "普通物理學乙", "type": "必帶", "teacher": "石明豐"}, "114-1": {"name": "普通物理學乙", "type": "必帶", "teacher": "石明豐"}}}, "phys1040": {"code": "Phys1040", "name": "普通物理學實驗一", "sems": {"112-1": {"name": "普通物理學實驗一", "type": "必帶", "teacher": "楊超強"}, "113-1": {"name": "普通物理學實驗一", "type": "必帶", "teacher": "楊超強"}, "114-1": {"name": "普通物理學實驗一", "type": "必帶", "teacher": "楊超強"}}}, "psy1007": {"code": "Psy1007", "name": "普通心理學", "sems": {"112-1": {"name": "普通心理學", "type": "必帶", "teacher": "陳品豪"}, "113-1": {"name": "普通心理學", "type": "必帶", "teacher": "曾祥非"}, "114-1": {"name": "普通心理學", "type": "必帶", "teacher": "曾祥非"}}}, "soc1027": {"code": "Soc1027", "name": "社會學", "sems": {"112-1": {"name": "社會學", "type": "必修", "teacher": "郭貞蘭"}, "112-2": {"name": "社會學", "type": "必修", "teacher": "郭貞蘭"}, "113-1": {"name": "社會學", "type": "必修", "teacher": "李令儀"}, "113-2": {"name": "社會學", "type": "必修", "teacher": "曾嬿芬"}, "114-2": {"name": "社會學", "type": "必修", "teacher": "簡妤儒"}}}, "chem2020": {"code": "Chem2020", "name": "有機化學", "sems": {"112-2": {"name": "有機化學", "type": "必修", "teacher": "柳玗珍"}, "113-2": {"name": "有機化學", "type": "必帶", "teacher": "陳昭岑"}, "114-2": {"name": "有機化學", "type": "必修", "teacher": "方頡睿"}}}, "chem2035": {"code": "Chem2035", "name": "有機化學實驗", "sems": {"112-2": {"name": "有機化學實驗", "type": "必修", "teacher": "方頡睿"}, "113-2": {"name": "有機化學實驗", "type": "必修", "teacher": "柳玗珍"}, "114-2": {"name": "有機化學實驗", "type": "必修", "teacher": "方頡睿"}}}, "epm5040": {"code": "EPM5040", "name": "臨床流行病學", "sems": {"112-2": {"name": "臨床流行病學", "type": "選修", "teacher": "方啟泰"}, "113-2": {"name": "臨床流行病學", "type": "選修", "teacher": "方啟泰"}, "114-2": {"name": "臨床流行病學", "type": "選修", "teacher": "方啟泰"}}}, "hpm5022": {"code": "HPM5022", "name": "衛生政策與健康保險", "sems": {"112-2": {"name": "衛生政策與健康保險", "type": "必帶", "teacher": "郭年真"}, "113-2": {"name": "衛生政策與健康保險", "type": "必帶", "teacher": "郭年真"}, "114-2": {"name": "衛生政策與健康保險", "type": "必帶", "teacher": "郭年真"}}}, "imp5007": {"code": "IMP5007", "name": "醫學電資整合創意專題(二)", "sems": {"112-2": {"name": "醫學電資整合創意專題(二)", "type": "選修", "teacher": "林忠緯"}, "113-2": {"name": "醫學電資整合創意專題(二)", "type": "必修", "teacher": "林忠緯"}, "114-2": {"name": "醫學電資整合創意專題(二)", "type": "選修", "teacher": "林忠緯"}}}, "ls1008": {"code": "LS1008", "name": "普通生物學乙下", "sems": {"112-2": {"name": "普通生物學乙下", "type": "必帶", "teacher": "郭典翰"}, "113-2": {"name": "普通生物學乙下", "type": "必帶", "teacher": "郭典翰"}, "114-2": {"name": "普通生物學乙下", "type": "必帶", "teacher": "郭典翰"}}}, "ls1017": {"code": "LS1017", "name": "普通生物學實驗丙", "sems": {"112-2": {"name": "普通生物學實驗丙", "type": "必帶", "teacher": "郭典翰"}, "113-2": {"name": "普通生物學實驗丙", "type": "必帶", "teacher": "郭典翰"}, "114-2": {"name": "普通生物學實驗丙", "type": "必帶", "teacher": "郭典翰"}}}, "md&ph5019": {"code": "md&ph5019", "name": "超音波醫學", "sems": {"112-2": {"name": "超音波醫學", "type": "選修", "teacher": "陳炯年"}, "113-2": {"name": "超音波醫學", "type": "選修", "teacher": "黃凱文"}, "114-2": {"name": "超音波醫學", "type": "選修", "teacher": "黃凱文"}}}, "med2003": {"code": "Med2003", "name": "小組討論二", "sems": {"112-2": {"name": "小組討論二", "type": "必帶", "teacher": "謝正宜"}, "113-2": {"name": "小組討論二", "type": "必帶", "teacher": "許巍鐘"}, "114-2": {"name": "小組討論二", "type": "必帶", "teacher": "許巍鐘"}}}, "med2023": {"code": "Med2023", "name": "生理學甲下", "sems": {"112-2": {"name": "生理學甲下", "type": "必修", "teacher": "胡孟君"}, "113-2": {"name": "生理學甲下", "type": "必帶", "teacher": "張哲逢"}, "114-2": {"name": "生理學甲下", "type": "必帶", "teacher": "張哲逢"}}}, "med2029": {"code": "Med2029", "name": "人文與醫學體驗學習(二)", "sems": {"112-2": {"name": "人文與醫學體驗學習(二)", "type": "選修", "teacher": "吳造中"}}}, "med2032": {"code": "Med2032", "name": "生物統計與流行病學", "sems": {"112-2": {"name": "生物統計與流行病學", "type": "必帶", "teacher": "何奕倫"}, "113-2": {"name": "生物統計與流行病學", "type": "必帶", "teacher": "何奕倫"}, "114-2": {"name": "生物統計與流行病學", "type": "必帶", "teacher": "賴逸儒"}}}, "med3005": {"code": "Med3005", "name": "環境與健康", "sems": {"112-2": {"name": "環境與健康", "type": "必帶", "teacher": "蘇大成"}, "113-2": {"name": "環境與健康", "type": "必帶", "teacher": "陳啟信"}, "114-2": {"name": "環境與健康", "type": "必帶", "teacher": "陳啟信"}}}, "med3012": {"code": "Med3012", "name": "醫學心理學", "sems": {"112-2": {"name": "醫學心理學", "type": "必帶", "teacher": "廖士程"}, "113-2": {"name": "醫學心理學", "type": "必帶", "teacher": "廖士程"}, "114-2": {"name": "醫學心理學", "type": "必帶", "teacher": "廖士程"}}}, "med3052": {"code": "Med3052", "name": "組織學下", "sems": {"112-2": {"name": "組織學下", "type": "必帶", "teacher": "李立仁"}, "113-2": {"name": "組織學下", "type": "必帶", "teacher": "李立仁"}, "114-2": {"name": "組織學下", "type": "必帶", "teacher": "廖孟琳"}}}, "med3054": {"code": "Med3054", "name": "胚胎學下", "sems": {"112-2": {"name": "胚胎學下", "type": "必帶", "teacher": "王淑慧"}, "113-2": {"name": "胚胎學下", "type": "必帶", "teacher": "王淑慧"}, "114-2": {"name": "胚胎學下", "type": "必帶", "teacher": "王淑慧"}}}, "med3057": {"code": "Med3057", "name": "神經解剖學", "sems": {"112-2": {"name": "神經解剖學", "type": "必帶", "teacher": "張銘峰"}, "113-2": {"name": "神經解剖學", "type": "必帶", "teacher": "張銘峰"}, "114-2": {"name": "神經解剖學", "type": "必帶", "teacher": "張銘峰"}}}, "med3058": {"code": "Med3058", "name": "寄生蟲學甲", "sems": {"112-2": {"name": "寄生蟲學甲", "type": "必帶", "teacher": "蕭信宏"}, "113-2": {"name": "寄生蟲學甲", "type": "必帶", "teacher": "蕭信宏"}, "114-2": {"name": "寄生蟲學甲", "type": "必帶", "teacher": "蕭信宏"}}}, "med3064": {"code": "Med3064", "name": "人與科技體驗學習(二)", "sems": {"112-2": {"name": "人與科技體驗學習(二)", "type": "選修", "teacher": "陳慧玲"}, "113-2": {"name": "人與科技體驗學習(二)", "type": "選修", "teacher": "陳慧玲"}}}, "med3065": {"code": "Med3065", "name": "微生物學免疫學及實驗", "sems": {"112-2": {"name": "微生物學免疫學及實驗", "type": "必帶", "teacher": "楊宏志"}, "113-2": {"name": "微生物學免疫學及實驗", "type": "必帶", "teacher": "楊宏志"}, "114-2": {"name": "微生物學免疫學及實驗", "type": "必帶", "teacher": "楊宏志"}}}, "med3067": {"code": "Med3067", "name": "解剖生理小組討論下", "sems": {"112-2": {"name": "解剖生理小組討論下", "type": "必帶", "teacher": "陳世杰"}, "113-2": {"name": "解剖生理小組討論下", "type": "必帶", "teacher": "黃俊達"}, "114-2": {"name": "解剖生理小組討論下", "type": "必帶", "teacher": "黃俊達"}}}, "med3071": {"code": "Med3071", "name": "大體解剖學下", "sems": {"112-2": {"name": "大體解剖學下", "type": "必帶", "teacher": "許書豪"}, "113-2": {"name": "大體解剖學下", "type": "必帶", "teacher": "許書豪"}, "114-2": {"name": "大體解剖學下", "type": "必帶", "teacher": "龔秀妮"}}}, "med3073": {"code": "Med3073", "name": "大體解剖學實驗下", "sems": {"112-2": {"name": "大體解剖學實驗下", "type": "必帶", "teacher": "許書豪"}, "113-2": {"name": "大體解剖學實驗下", "type": "必帶", "teacher": "許書豪"}, "114-2": {"name": "大體解剖學實驗下", "type": "必帶", "teacher": "龔秀妮"}}}, "med4007": {"code": "Med4007", "name": "醫學遺傳學一", "sems": {"112-2": {"name": "醫學遺傳學一", "type": "必修", "teacher": "李妮鍾"}, "113-2": {"name": "醫學遺傳學一", "type": "必修", "teacher": "李妮鍾"}, "114-2": {"name": "醫學遺傳學一", "type": "必修", "teacher": "李妮鍾"}}}, "med4009": {"code": "Med4009", "name": "藥理學實驗", "sems": {"112-2": {"name": "藥理學實驗", "type": "必帶", "teacher": "林泰元"}, "113-2": {"name": "藥理學實驗", "type": "必帶", "teacher": "林泰元"}, "114-2": {"name": "藥理學實驗", "type": "必帶", "teacher": "楊鎧鍵"}}}, "med4020": {"code": "Med4020", "name": "老年醫學臨床概論", "sems": {"112-2": {"name": "老年醫學臨床概論", "type": "選修", "teacher": "溫瓊容"}, "113-2": {"name": "老年醫學臨床概論", "type": "選修", "teacher": "溫瓊容"}, "114-2": {"name": "老年醫學臨床概論", "type": "選修", "teacher": "溫瓊容"}}}, "med4024": {"code": "Med4024", "name": "病理學甲及實驗下", "sems": {"112-2": {"name": "病理學甲及實驗下", "type": "必帶", "teacher": "鄭永銘"}, "113-2": {"name": "病理學甲及實驗下", "type": "必帶", "teacher": "黃佩欣"}, "114-2": {"name": "病理學甲及實驗下", "type": "必帶", "teacher": "黃佩欣"}}}, "med4026": {"code": "Med4026", "name": "藥理學下", "sems": {"112-2": {"name": "藥理學下", "type": "必帶", "teacher": "林泰元"}, "113-2": {"name": "藥理學下", "type": "必帶", "teacher": "林泰元"}, "114-2": {"name": "藥理學下", "type": "必帶", "teacher": "楊鎧鍵"}}}, "med4030": {"code": "Med4030", "name": "病理、藥理小組討論下", "sems": {"112-2": {"name": "病理、藥理小組討論下", "type": "必帶", "teacher": "何肇基"}, "113-2": {"name": "病理、藥理小組討論下", "type": "必帶", "teacher": "何肇基"}, "114-2": {"name": "病理、藥理小組討論下", "type": "必帶", "teacher": "何肇基"}}}, "med4039": {"code": "Med4039", "name": "臨床醫學總論實習下", "sems": {"112-2": {"name": "臨床醫學總論實習下", "type": "必帶", "teacher": "何奕倫"}, "113-2": {"name": "臨床醫學總論實習下", "type": "必帶", "teacher": "何奕倫"}, "114-2": {"name": "臨床醫學總論實習下", "type": "必帶", "teacher": "王振泰"}}}, "med4041": {"code": "Med4041", "name": "臨床醫學總論 (II)", "sems": {"112-2": {"name": "臨床醫學總論 (II)", "type": "必帶", "teacher": "何奕倫"}, "113-2": {"name": "臨床醫學總論 (II)", "type": "必帶", "teacher": "何奕倫"}, "114-2": {"name": "臨床醫學總論 (II)", "type": "必帶", "teacher": "王振泰"}}}, "med4043": {"code": "Med4043", "name": "檢驗醫學下", "sems": {"112-2": {"name": "檢驗醫學下", "type": "必帶", "teacher": "鄭祖耀"}, "113-2": {"name": "檢驗醫學下", "type": "必帶", "teacher": "鄭祖耀"}, "114-2": {"name": "檢驗醫學下", "type": "必帶", "teacher": "鄭祖耀"}}}, "med4044": {"code": "Med4044", "name": "臨床醫學總論 (III)", "sems": {"112-2": {"name": "臨床醫學總論 (III)", "type": "必帶", "teacher": "盛望徽"}, "113-2": {"name": "臨床醫學總論 (III)", "type": "必帶", "teacher": "盛望徽"}, "114-2": {"name": "臨床醫學總論 (III)", "type": "必帶", "teacher": "盛望徽"}}}, "med4046": {"code": "Med4046", "name": "全球化觀點下的感染性疾病", "sems": {"112-2": {"name": "全球化觀點下的感染性疾病", "type": "選修", "teacher": "陳宜君"}, "113-2": {"name": "全球化觀點下的感染性疾病", "type": "選修", "teacher": "陳宜君"}, "114-2": {"name": "全球化觀點下的感染性疾病", "type": "選修", "teacher": "陳宜君"}}}, "med4048": {"code": "Med4048", "name": "靈性關懷的理論與臨床實務", "sems": {"112-2": {"name": "靈性關懷的理論與臨床實務", "type": "選修", "teacher": "蔡兆勳"}, "114-1": {"name": "靈性關懷的理論與臨床實務", "type": "選修", "teacher": "蔡兆勳"}}}, "med5007": {"code": "Med5007", "name": "臨床病理討論一下", "sems": {"112-2": {"name": "臨床病理討論一下", "type": "必帶", "teacher": "鄭永銘"}}}, "med5017": {"code": "Med5017", "name": "臨床藥理學", "sems": {"112-2": {"name": "臨床藥理學", "type": "選修", "teacher": "黃瑞仁"}, "113-2": {"name": "臨床藥理學", "type": "選修", "teacher": "蔡佳醍"}, "114-2": {"name": "臨床藥理學", "type": "選修", "teacher": "蔡佳醍"}}}, "med5044": {"code": "Med5044", "name": "放射線學(二)", "sems": {"112-2": {"name": "放射線學(二)", "type": "必修", "teacher": "陳世杰"}, "113-2": {"name": "放射線學(二)", "type": "必修", "teacher": "陳世杰"}, "114-2": {"name": "放射線學(二)", "type": "必修", "teacher": "陳世杰"}}}, "med6051": {"code": "Med6051", "name": "臨床核子醫學", "sems": {"112-2": {"name": "臨床核子醫學", "type": "選修", "teacher": "鄭媚方"}, "113-2": {"name": "臨床核子醫學", "type": "選修", "teacher": "鄭媚方"}, "114-2": {"name": "臨床核子醫學", "type": "選修", "teacher": "鄭媚方"}}}, "med6083": {"code": "Med6083", "name": "整合醫學床邊即時超音波", "sems": {"112-2": {"name": "整合醫學床邊即時超音波", "type": "選修", "teacher": "余忠仁"}, "113-2": {"name": "整合醫學床邊即時超音波", "type": "選修", "teacher": "余忠仁"}, "114-2": {"name": "整合醫學床邊即時超音波", "type": "選修", "teacher": "余忠仁"}}}, "phl1510": {"code": "Phl1510", "name": "哲學概論", "sems": {"112-2": {"name": "哲學概論", "type": "選修", "teacher": "周先捷"}, "113-2": {"name": "哲學概論", "type": "選修", "teacher": "周先捷"}, "114-2": {"name": "哲學概論", "type": "選修", "teacher": "周先捷"}}}, "med2007": {"code": "Med2007", "name": "醫學資源利用實習一", "sems": {"113-1": {"name": "醫學資源利用實習一", "type": "選修", "teacher": "盛望徽"}, "114-1": {"name": "醫學資源利用實習一", "type": "選修", "teacher": "盛望徽"}}}, "med2034": {"code": "Med2034", "name": "高齡長照科技創新創業", "sems": {"113-1": {"name": "高齡長照科技創新創業", "type": "選修", "teacher": "李建璋"}, "114-1": {"name": "高齡長照科技創新創業", "type": "選修", "teacher": "李建璋"}}}, "med2036": {"code": "Med2036", "name": "醫療科技與人的對話：探索與體驗（一）", "sems": {"113-1": {"name": "醫療科技與人的對話：探索與體驗（一）", "type": "選修", "teacher": "陳慧玲"}, "114-1": {"name": "醫療科技與人的對話：探索與體驗（一）", "type": "選修", "teacher": "陳慧玲"}}}, "med5051": {"code": "Med5051", "name": "臨床病理討論", "sems": {"113-1": {"name": "臨床病理討論", "type": "必修", "teacher": "黃佩欣"}, "114-1": {"name": "臨床病理討論", "type": "必修", "teacher": "黃佩欣"}}}, "med6011": {"code": "Med6011", "name": "精神醫學", "sems": {"113-1": {"name": "精神醫學", "type": "必修", "teacher": "商志雍"}}}, "med6013": {"code": "Med6013", "name": "臨床倫理與法律", "sems": {"113-1": {"name": "臨床倫理與法律", "type": "選修", "teacher": "盛望徽"}}}, "med2033": {"code": "Med2033", "name": "人工智慧與醫療科技在高齡長照的應用", "sems": {"113-2": {"name": "人工智慧與醫療科技在高齡長照的應用", "type": "選修", "teacher": "李建璋"}}}, "med2038": {"code": "Med2038", "name": "人文與醫學體驗學習(二)", "sems": {"113-2": {"name": "人文與醫學體驗學習(二)", "type": "選修", "teacher": "邱晏麟"}, "114-2": {"name": "人文與醫學體驗學習(二)", "type": "選修", "teacher": "邱晏麟"}}}, "med6001": {"code": "Med6001", "name": "內科學及實習甲", "sems": {"113-2": {"name": "內科學及實習甲", "type": "選修", "teacher": "盛望徽"}}}, "med6002": {"code": "Med6002", "name": "內科學及實習乙", "sems": {"113-2": {"name": "內科學及實習乙", "type": "選修", "teacher": "盛望徽"}}}, "med6058": {"code": "Med6058", "name": "進階醫學研究甲", "sems": {"113-2": {"name": "進階醫學研究甲", "type": "選修", "teacher": "盛望徽"}}}, "law4270": {"code": "LAW4270", "name": "醫療法律責任", "sems": {"114-1": {"name": "醫療法律責任", "type": "選修", "teacher": "陳聰富"}}}, "med0006": {"code": "Med0006", "name": "服務學習甲", "sems": {"114-1": {"name": "服務學習甲", "type": "必修", "teacher": "盛望徽"}, "114-2": {"name": "服務學習甲", "type": "必修", "teacher": "盛望徽"}}}, "med0007": {"code": "Med0007", "name": "服務學習乙", "sems": {"114-1": {"name": "服務學習乙", "type": "必修", "teacher": "盛望徽"}}}, "med2037": {"code": "Med2037", "name": "人文與醫學體驗學習(一)", "sems": {"114-1": {"name": "人文與醫學體驗學習(一)", "type": "選修", "teacher": "邱晏麟"}}}, "med2039": {"code": "Med2039", "name": "醫療協作-跨領域的人文探索(一)", "sems": {"114-1": {"name": "醫療協作-跨領域的人文探索(一)", "type": "選修", "teacher": "邱郁淳"}}}, "med6084": {"code": "Med6084", "name": "環境職業醫學及臨床實習乙", "sems": {"114-1": {"name": "環境職業醫學及臨床實習乙", "type": "選修", "teacher": "施  屏"}, "114-2": {"name": "環境職業醫學及臨床實習乙", "type": "選修", "teacher": "施  屏"}}}, "med6085": {"code": "Med6085", "name": "急診醫學及臨床實習丙", "sems": {"114-1": {"name": "急診醫學及臨床實習丙", "type": "選修", "teacher": "江文莒"}, "114-2": {"name": "急診醫學及臨床實習丙", "type": "選修", "teacher": "江文莒"}}}, "med6086": {"code": "Med6086", "name": "耳鼻喉科學及臨床實習乙", "sems": {"114-1": {"name": "耳鼻喉科學及臨床實習乙", "type": "選修", "teacher": "林其懋"}}}, "med6087": {"code": "Med6087", "name": "泌尿科學及臨床實習乙", "sems": {"114-1": {"name": "泌尿科學及臨床實習乙", "type": "選修", "teacher": "黃士維"}, "114-2": {"name": "泌尿科學及臨床實習乙", "type": "選修", "teacher": "黃士維"}}}, "med6089": {"code": "Med6089", "name": "內科學及臨床實習丁", "sems": {"114-1": {"name": "內科學及臨床實習丁", "type": "選修", "teacher": "賴超倫"}, "114-2": {"name": "內科學及臨床實習丁", "type": "選修", "teacher": "賴超倫"}}}, "med6090": {"code": "Med6090", "name": "急診醫學及臨床實習乙", "sems": {"114-1": {"name": "急診醫學及臨床實習乙", "type": "選修", "teacher": "張家豪"}, "114-2": {"name": "急診醫學及臨床實習乙", "type": "選修", "teacher": "張家豪"}}}, "med6091": {"code": "Med6091", "name": "麻醉科學及臨床實習乙", "sems": {"114-1": {"name": "麻醉科學及臨床實習乙", "type": "選修", "teacher": "吳峻宇"}, "114-2": {"name": "麻醉科學及臨床實習乙", "type": "選修", "teacher": "吳峻宇"}}}, "med6092": {"code": "Med6092", "name": "復健科學及臨床實習乙", "sems": {"114-1": {"name": "復健科學及臨床實習乙", "type": "選修", "teacher": "吳爵宏"}, "114-2": {"name": "復健科學及臨床實習乙", "type": "選修", "teacher": "吳爵宏"}}}, "med7001": {"code": "Med7001", "name": "內科臨床實習", "sems": {"114-1": {"name": "內科臨床實習", "type": "必修", "teacher": "王振泰"}}}, "med7006": {"code": "Med7006", "name": "外科臨床實習", "sems": {"114-1": {"name": "外科臨床實習", "type": "必修", "teacher": "陳晉興"}}}, "imp5006": {"code": "IMP5006", "name": "智慧醫療程式設計 (01)、(02)", "sems": {"114-2": {"name": "智慧醫療程式設計 (01)、(02)", "type": "必修", "teacher": "吳沛遠"}}}, "med2040": {"code": "Med2040", "name": "醫療協作-跨領域的人文探索(二)", "sems": {"114-2": {"name": "醫療協作-跨領域的人文探索(二)", "type": "選修", "teacher": "邱郁淳"}}}, "med3074": {"code": "Med3074", "name": "醫療科技與人的對話:探索與體驗(二)", "sems": {"114-2": {"name": "醫療科技與人的對話:探索與體驗(二)", "type": "選修", "teacher": "陳慧玲"}}}, "med6088": {"code": "Med6088", "name": "精神科學及臨床實習乙", "sems": {"114-2": {"name": "精神科學及臨床實習乙", "type": "選修", "teacher": "黃偉烈"}}}, "med7008": {"code": "Med7008", "name": "麻醉科臨床實習丙", "sems": {"114-2": {"name": "麻醉科臨床實習丙", "type": "必修", "teacher": "葉育彰"}}}, "med7012": {"code": "Med7012", "name": "神經科臨床實習丙", "sems": {"114-2": {"name": "神經科臨床實習丙", "type": "必修", "teacher": "鄭建興"}}}, "med7014": {"code": "Med7014", "name": "婦產科臨床實習乙", "sems": {"114-2": {"name": "婦產科臨床實習乙", "type": "必修", "teacher": "楊政憲"}}}, "med7027": {"code": "Med7027", "name": "小兒科臨床實習乙", "sems": {"114-2": {"name": "小兒科臨床實習乙", "type": "必修", "teacher": "李旺祚"}}}, "med7030": {"code": "Med7030", "name": "放射線科臨床實習丙", "sems": {"114-2": {"name": "放射線科臨床實習丙", "type": "必修", "teacher": "陳世杰"}}}}, "ai_courses": {"imp5004": {"112-1": "智慧醫療程式設計", "113-1": "智慧醫療程式設計", "114-1": "智慧醫療程式設計"}, "imp5005": {"112-1": "醫學電資整合創意專題(一)", "113-1": "醫學電資整合創意專題(一)", "114-1": "醫學電資整合創意專題(一)"}, "med4045": {"112-1": "人工智慧在醫療領域的應用及實作開發"}, "imp5007": {"112-2": "醫學電資整合創意專題(二)", "113-2": "醫學電資整合創意專題(二)", "114-2": "醫學電資整合創意專題(二)"}, "med2033": {"113-2": "人工智慧與醫療科技在高齡長照的應用"}, "imp5006": {"114-2": "智慧醫療程式設計 (01)、(02)"}}};
+
+// Overview: trend bars
+const counts = D.semesters.map(s => D.sem_counts[s].codes);
+const maxCount = Math.max(...counts);
+const BAR_MAX_PX = 160;
+document.getElementById('bars').innerHTML = D.semesters.map((s, i) => {
+  const px = Math.max(8, Math.round(counts[i]/maxCount * BAR_MAX_PX));
+  return `<div class="bar-col">
+    <div class="bar" style="height:${px}px">
+      <div class="bar-val">${counts[i]}</div>
+    </div>
+    <div class="bar-label">${s}</div>
+  </div>`;
+}).join('');
+
+// Stable & one-off counts
+let stableCount = 0, onceCount = 0;
+Object.values(D.matrix).forEach(c => {
+  const n = Object.keys(c.sems).length;
+  if (n === 6) stableCount++;
+  if (n === 1) onceCount++;
+});
+document.getElementById('stat-stable').textContent = stableCount + ' 門';
+document.getElementById('stat-once').textContent = onceCount + ' 門';
+const g = D.sem_counts['114-1'].codes - D.sem_counts['112-1'].codes;
+document.getElementById('stat-growth').textContent = (g >= 0 ? '+' : '') + g + ' 門';
+
+// Find most volatile transition
+let maxVol = 0, maxPair = '';
+Object.entries(D.consecutive).forEach(([k, v]) => {
+  const total = v.added.length + v.removed.length;
+  if (total > maxVol) { maxVol = total; maxPair = k; }
+});
+document.getElementById('stat-volatile').textContent = maxPair;
+
+// Tab switching
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById(btn.dataset.tab).classList.add('on');
+  };
+});
+
+// Diff section
+let diffCat = 'consec';
+let diffPair = Object.keys(D.consecutive)[0];
+let diffQuery = '';
+
+function getDiffData() {
+  return diffCat === 'consec' ? D.consecutive : D.yoy;
+}
+
+function renderPairs() {
+  const data = getDiffData();
+  const pairs = Object.keys(data);
+  if (!pairs.includes(diffPair)) diffPair = pairs[0];
+  document.getElementById('pair-pills').innerHTML = pairs.map(p =>
+    `<div class="pill ${p === diffPair ? 'on' : ''}" data-pair="${p}">${p}</div>`
+  ).join('');
+  document.querySelectorAll('#pair-pills .pill').forEach(p => {
+    p.onclick = () => { diffPair = p.dataset.pair; renderDiff(); };
+  });
+}
+
+function renderDiff() {
+  renderPairs();
+  const data = getDiffData();
+  const d = data[diffPair];
+  const q = diffQuery.toLowerCase();
+  const added = d.added.filter(([c, n]) =>
+    !q || n.toLowerCase().includes(q) || c.toLowerCase().includes(q)
+  ).sort((a, b) => a[0].localeCompare(b[0]));
+  const removed = d.removed.filter(([c, n]) =>
+    !q || n.toLowerCase().includes(q) || c.toLowerCase().includes(q)
+  ).sort((a, b) => a[0].localeCompare(b[0]));
+
+  document.getElementById('diff-summary').innerHTML = `
+    <span><strong>${diffPair}</strong></span>
+    <span class="add-n">＋ 新增 ${d.added.length} 門</span>
+    <span class="rm-n">－ 停開 ${d.removed.length} 門</span>
+    <span style="color: var(--ink-3);">淨變化 ${d.added.length - d.removed.length >= 0 ? '+' : ''}${d.added.length - d.removed.length}</span>
+  `;
+  document.getElementById('add-count').textContent = ` ${added.length} / ${d.added.length}`;
+  document.getElementById('rm-count').textContent = ` ${removed.length} / ${d.removed.length}`;
+
+  document.getElementById('add-list').innerHTML = added.length ?
+    added.map(([c, n]) => `<div class="course-card add"><div class="course-name">${n}</div><div class="course-code">${c}</div></div>`).join('') :
+    '<div class="empty">無符合的課程</div>';
+  document.getElementById('rm-list').innerHTML = removed.length ?
+    removed.map(([c, n]) => `<div class="course-card rm"><div class="course-name">${n}</div><div class="course-code">${c}</div></div>`).join('') :
+    '<div class="empty">無符合的課程</div>';
+}
+
+document.querySelectorAll('[data-cat]').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('[data-cat]').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    diffCat = p.dataset.cat;
+    renderDiff();
+  };
+});
+document.getElementById('diff-search').oninput = (e) => {
+  diffQuery = e.target.value;
+  renderDiff();
+};
+renderDiff();
+
+// Matrix
+let matrixQuery = '';
+let matrixFilter = 'all';
+
+const newInH2 = new Set();
+const codes114 = new Set();
+const codesBefore = new Set();
+Object.entries(D.matrix).forEach(([k, c]) => {
+  if (c.sems['114-1'] || c.sems['114-2']) codes114.add(k);
+  if (c.sems['112-1'] || c.sems['112-2'] || c.sems['113-1'] || c.sems['113-2']) codesBefore.add(k);
+});
+codes114.forEach(k => { if (!codesBefore.has(k)) newInH2.add(k); });
+
+function renderMatrix() {
+  const q = matrixQuery.toLowerCase();
+  let rows = Object.entries(D.matrix);
+  rows = rows.filter(([k, c]) => {
+    if (q && !c.name.toLowerCase().includes(q) && !c.code.toLowerCase().includes(q)) return false;
+    const n = Object.keys(c.sems).length;
+    if (matrixFilter === 'stable' && n !== 6) return false;
+    if (matrixFilter === 'once' && n !== 1) return false;
+    if (matrixFilter === 'new' && !newInH2.has(k)) return false;
+    return true;
+  });
+  rows.sort((a, b) => {
+    const na = Object.keys(a[1].sems).length;
+    const nb = Object.keys(b[1].sems).length;
+    return nb - na || a[1].code.localeCompare(b[1].code);
+  });
+
+  document.getElementById('matrix-body').innerHTML = rows.map(([k, c]) => {
+    const n = Object.keys(c.sems).length;
+    const cls = n === 6 ? 'row-stable' : (n === 1 ? 'row-once' : '');
+    return `<tr class="${cls}">
+      <td class="code-cell">${c.code}</td>
+      <td>${c.name}</td>
+      ${D.semesters.map(s => `<td class="sem-col">${c.sems[s] ? '<span class="dot"></span>' : '<span class="dot-empty"></span>'}</td>`).join('')}
+      <td class="sem-col"><span class="count-pill">${n}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="empty">無符合的課程</td></tr>';
+}
+
+document.getElementById('matrix-search').oninput = (e) => {
+  matrixQuery = e.target.value;
+  renderMatrix();
+};
+document.querySelectorAll('[data-filter]').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('on'));
+    p.classList.add('on');
+    matrixFilter = p.dataset.filter;
+    renderMatrix();
+  };
+});
+renderMatrix();
+
+
+// ===== IMP program tab =====
+const IMP = [{"code": "IMP5005", "name": "醫學電資整合創意專題(一)", "group": "核心必修", "unit": "電資院+醫學院", "teacher": "林忠緯 等", "credits": "3", "sem_hint_full": "上學期", "identifier": "P56 U9040 / 922 U4680", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": ["112-1", "113-1", "114-1"]}, {"code": "IMP5007", "name": "醫學電資整合創意專題(二)", "group": "核心必修", "unit": "電資院+醫學院", "teacher": "林忠緯 等", "credits": "3", "sem_hint_full": "下學期", "identifier": "P56 U9060 / 922 U4660", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": ["112-2", "113-2", "114-2"]}, {"code": "IMP5002", "name": "醫學概論", "group": "核心必修", "unit": "醫學院", "teacher": "", "credits": "3", "sem_hint_full": "上學期", "identifier": "IMP5002", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "IMP5004", "name": "智慧醫療程式設計", "group": "核心必修", "unit": "電資院", "teacher": "", "credits": "3", "sem_hint_full": "上/下學期", "identifier": "IMP5004", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": ["112-1", "113-1", "114-1"]}, {"code": "CSIE7190", "name": "密碼學與資訊安全", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "蕭旭君", "credits": "3", "sem_hint_full": "", "identifier": "922 U3130", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CSIE5135", "name": "多媒體安全", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "吳家麟", "credits": "3", "sem_hint_full": "", "identifier": "922 U3620", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CSIE7016", "name": "計算機安全", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "蕭旭君", "credits": "3", "sem_hint_full": "", "identifier": "922 M0550", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "", "offered": []}, {"code": "CSIE5436", "name": "機器學習安全特論", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "陳尚澤", "credits": "2", "sem_hint_full": "", "identifier": "922 U4630", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "", "offered": []}, {"code": "CSIE5292", "name": "系統與網路安全實驗", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "蕭旭君", "credits": "2", "sem_hint_full": "", "identifier": "922 U4580", "activity": "暫停", "emoji": "⚪", "last_seen": "109-2", "note": "往年完整表確認；仍在INM清單", "offered": []}, {"code": "CSIE5291", "name": "安全程式開發簡介", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "蕭旭君", "credits": "1", "sem_hint_full": "", "identifier": "922 U4570", "activity": "暫停", "emoji": "⚪", "last_seen": "110-2", "note": "", "offered": []}, {"code": "CSIE5088", "name": "醫療資訊系統", "group": "資訊系統與安全", "unit": "CSIE", "teacher": "賴飛羆", "credits": "3", "sem_hint_full": "", "identifier": "922 U3120", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "", "offered": []}, {"code": "EE5060", "name": "密碼學(EE)", "group": "資訊系統與安全", "unit": "EE", "teacher": "雷欽隆", "credits": "3", "sem_hint_full": "", "identifier": "921 U2780", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "EE5074", "name": "網路與電腦安全", "group": "資訊系統與安全", "unit": "EE", "teacher": "雷欽隆", "credits": "3", "sem_hint_full": "", "identifier": "921 U3110", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "", "offered": []}, {"code": "EE5188", "name": "網路攻防實習", "group": "資訊系統與安全", "unit": "EE", "teacher": "林宗男", "credits": "3", "sem_hint_full": "", "identifier": "921 U2660", "activity": "近年活躍", "emoji": "🔵", "last_seen": "(INM清單)", "note": "113版EE博士資格考核課程清單確認", "offered": []}, {"code": "EE5191", "name": "軟體測試與資安檢測", "group": "資訊系統與安全", "unit": "EE", "teacher": "王凡", "credits": "3", "sem_hint_full": "", "identifier": "921 U2690", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(INM清單)", "note": "INM 2025清單確認(王凡)", "offered": []}, {"code": "MDI7091", "name": "醫學影像原理與應用", "group": "影像", "unit": "MDI(4580)", "teacher": "吳文超 等", "credits": "3", "sem_hint_full": "", "identifier": "458 M0910", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "MDI碩士必修+IMP", "offered": []}, {"code": "Med4045", "name": "人工智慧在醫療領域的應用及實作開發", "group": "影像", "unit": "醫學院", "teacher": "王宗道", "credits": "2", "sem_hint_full": "", "identifier": "401 49640", "activity": "暫停", "emoji": "⚪", "last_seen": "112-1", "note": "Excel確認112-1後未再開", "offered": ["112-1"]}, {"code": "MDI7055", "name": "數位生醫訊號處理", "group": "影像", "unit": "MDI(4580)", "teacher": "駱遠", "credits": "3", "sem_hint_full": "", "identifier": "458 M0540", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(MDI必修清單)", "note": "MDI博士必修課", "offered": []}, {"code": "EE5124", "name": "生醫分子影像導論", "group": "影像", "unit": "EE-BEBI", "teacher": "陳志宏", "credits": "3", "sem_hint_full": "", "identifier": "921 U7800", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(BEBI規劃)", "note": "", "offered": []}, {"code": "EE5132", "name": "生醫光譜與光學影像技術", "group": "影像", "unit": "EE-BEBI", "teacher": "宋孔彬", "credits": "3", "sem_hint_full": "", "identifier": "921 U8600", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(BEBI規劃)", "note": "", "offered": []}, {"code": "EE5121", "name": "核磁共振影像實驗", "group": "影像", "unit": "EE-BEBI", "teacher": "陳志宏", "credits": "3", "sem_hint_full": "", "identifier": "921 U7500", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(BEBI規劃)", "note": "", "offered": []}, {"code": "EE5070", "name": "醫學工程導論", "group": "影像", "unit": "EE-BEBI", "teacher": "宋孔彬、郭柏齡", "credits": "3", "sem_hint_full": "", "identifier": "921 U3060", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(BEBI必修)", "note": "", "offered": []}, {"code": "EE5082", "name": "醫學影像系統", "group": "影像", "unit": "EE-BEBI", "teacher": "陳志宏", "credits": "3", "sem_hint_full": "", "identifier": "921 U3480", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(BEBI規劃)", "note": "", "offered": []}, {"code": "EE5072", "name": "醫學影像特論", "group": "影像", "unit": "EE", "teacher": "陳志宏", "credits": "3", "sem_hint_full": "", "identifier": "921 U3090", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(INM清單)", "note": "INM 2025清單確認(陳志宏)", "offered": []}, {"code": "CommE5052", "name": "深度學習於電腦視覺", "group": "影像", "unit": "電信所(CommE/942)", "teacher": "王鈺強", "credits": "3", "sem_hint_full": "", "identifier": "942 U0660", "activity": "近年活躍", "emoji": "🔵", "last_seen": "110-1", "note": "vllab.ee.ntu.edu.tw/dlcv.html", "offered": []}, {"code": "EEE5053", "name": "電腦視覺(電子所)", "group": "影像", "unit": "電子所(EEE/943)", "teacher": "簡韶逸", "credits": "3", "sem_hint_full": "", "identifier": "943 U0550", "activity": "近年活躍", "emoji": "🔵", "last_seen": "113-2", "note": "NOL 113-2確認", "offered": []}, {"code": "CSIE5732", "name": "電腦視覺(CSIE)", "group": "影像", "unit": "CSIE", "teacher": "傅楸善", "credits": "3", "sem_hint_full": "", "identifier": "922 U0610", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "", "offered": []}, {"code": "CSIE7421", "name": "高等電腦視覺", "group": "影像", "unit": "CSIE", "teacher": "傅楸善", "credits": "3", "sem_hint_full": "", "identifier": "922 U3910", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CSIE5612", "name": "數位影像處理", "group": "影像", "unit": "CSIE", "teacher": "洪一平/李明穗", "credits": "3", "sem_hint_full": "", "identifier": "922 U3010", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "", "offered": []}, {"code": "CSIE5420", "name": "感知運算", "group": "影像", "unit": "CSIE", "teacher": "徐宏民", "credits": "3", "sem_hint_full": "", "identifier": "922 U4460", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "", "offered": []}, {"code": "CSIE5120", "name": "醫學影像處理", "group": "影像", "unit": "CSIE", "teacher": "張瑞峰", "credits": "3", "sem_hint_full": "", "identifier": "922 U3460", "activity": "在課程規劃", "emoji": "📋", "last_seen": "110-1", "note": "", "offered": []}, {"code": "CSIE5036", "name": "生物資訊學", "group": "數據", "unit": "CSIE", "teacher": "曾宇鳳", "credits": "3", "sem_hint_full": "", "identifier": "922 U0370", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "MD&PH5070", "name": "生物資訊導論", "group": "數據", "unit": "醫學院+電資(420)", "teacher": "曾宇鳳", "credits": "1", "sem_hint_full": "", "identifier": "420 U3010", "activity": "近年活躍", "emoji": "🔵", "last_seen": "INM清單", "note": "420 U3010=生物資訊導論（生物資訊學CSIE5036第一小時）；與922 U0370同步開設", "offered": []}, {"code": "Genom7008", "name": "高通量技術概論與數據分析", "group": "數據", "unit": "醫學院(Genom/4550)", "teacher": "張以承 等", "credits": "2", "sem_hint_full": "", "identifier": "455 M0080", "activity": "近年活躍", "emoji": "🔵", "last_seen": "113-2", "note": "NOL 113-2 P560確認", "offered": []}, {"code": "Genom7009", "name": "次世代定序、生物資訊學與基因體醫學", "group": "數據", "unit": "醫學院(Genom/4550)", "teacher": "陳沛隆", "credits": "3", "sem_hint_full": "", "identifier": "455 M0090", "activity": "在課程規劃", "emoji": "📋", "last_seen": "105-1", "note": "", "offered": []}, {"code": "EE7012", "name": "基因晶片方法與數據分析", "group": "數據", "unit": "EE-BEBI", "teacher": "莊曜宇", "credits": "3", "sem_hint_full": "", "identifier": "921 M3100", "activity": "在課程規劃", "emoji": "📋", "last_seen": "(BEBI規劃)", "note": "", "offered": []}, {"code": "Genom5001", "name": "基因體學", "group": "數據", "unit": "醫學院(Genom/4550)", "teacher": "黃祥博", "credits": "2", "sem_hint_full": "", "identifier": "455 U0010", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "INM 2025清單確認(黃祥博)", "offered": []}, {"code": "Genom8012", "name": "癌症基因體與蛋白體醫學", "group": "數據", "unit": "醫學院(Genom/4550)", "teacher": "潘思樺", "credits": "2", "sem_hint_full": "", "identifier": "455 D0130", "activity": "在課程規劃", "emoji": "📋", "last_seen": "106-1", "note": "NOL 106-1確認；需查近年", "offered": []}, {"code": "Tox5008", "name": "毒理基因體學", "group": "數據", "unit": "醫學院(Tox/4470)", "teacher": "陳惠文", "credits": "2", "sem_hint_full": "", "identifier": "447 U2400", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "INM 2025清單確認(陳惠文)", "offered": []}, {"code": "Genom5002", "name": "模式生物基因體學特論", "group": "數據", "unit": "醫學院(Genom/4550)", "teacher": "陳佑宗", "credits": "3", "sem_hint_full": "", "identifier": "455 U0020", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "INM 2025清單確認(陳佑宗)", "offered": []}, {"code": "CSIE7435", "name": "機器學習特論", "group": "數據", "unit": "CSIE", "teacher": "林智仁", "credits": "3", "sem_hint_full": "", "identifier": "922 U3940", "activity": "長期開設", "emoji": "🟡", "last_seen": "(99年起)", "note": "", "offered": []}, {"code": "CSIE5400", "name": "人工智慧", "group": "數據", "unit": "CSIE", "teacher": "許永真", "credits": "3", "sem_hint_full": "", "identifier": "922 U3020", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CSIE5431", "name": "深度學習之應用", "group": "數據", "unit": "CSIE", "teacher": "陳縕儂", "credits": "3", "sem_hint_full": "", "identifier": "922 U4340", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "", "offered": []}, {"code": "CSIE5042", "name": "自然語言處理", "group": "數據", "unit": "CSIE", "teacher": "陳信希", "credits": "3", "sem_hint_full": "", "identifier": "922 U0670", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CSIE5432", "name": "機器學習基石", "group": "數據", "unit": "CSIE", "teacher": "林軒田", "credits": "2", "sem_hint_full": "", "identifier": "922 U4360", "activity": "暫停", "emoji": "⚪", "last_seen": "109-1", "note": "", "offered": []}, {"code": "CSIE5043", "name": "機器學習(CSIE)", "group": "數據", "unit": "CSIE", "teacher": "林軒田", "credits": "3", "sem_hint_full": "", "identifier": "922 U0960", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "", "offered": []}, {"code": "EE5184", "name": "機器學習(EE)", "group": "數據", "unit": "EE", "teacher": "李宏毅、吳沛遠", "credits": "4", "sem_hint_full": "", "identifier": "921 U2620", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CommE5064", "name": "人工智慧與智慧醫療", "group": "數據", "unit": "電信所(CommE/942)", "teacher": "林澤", "credits": "3", "sem_hint_full": "", "identifier": "942 U0780", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "NOL 114-1確認(IMP P560)", "offered": []}, {"code": "CSIE5047", "name": "機器人學", "group": "數據", "unit": "CSIE", "teacher": "傅立成", "credits": "3", "sem_hint_full": "", "identifier": "922 U1070", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "", "offered": []}, {"code": "CSIE5085", "name": "計算機圖形", "group": "數據", "unit": "CSIE", "teacher": "歐陽明", "credits": "3", "sem_hint_full": "", "identifier": "922 U3090", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "note": "", "offered": []}, {"code": "CSIE7633", "name": "虛擬實境", "group": "數據", "unit": "CSIE", "teacher": "歐陽明", "credits": "3", "sem_hint_full": "", "identifier": "922 U1940", "activity": "在課程規劃", "emoji": "📋", "last_seen": "INM清單", "note": "", "offered": []}, {"code": "EE5145", "name": "基因遺傳演算法", "group": "數據", "unit": "EE", "teacher": "于天立", "credits": "3", "sem_hint_full": "", "identifier": "921 U9400", "activity": "近年活躍", "emoji": "🔵", "last_seen": "112-2", "note": "NOL 112-2確認(IMP P560)", "offered": []}, {"code": "EE5175", "name": "資料科學", "group": "數據", "unit": "EE", "teacher": "陳銘憲", "credits": "3", "sem_hint_full": "", "identifier": "921 U2530", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "note": "NOL 114-1確認(IMP P560)", "offered": []}];
+const groupLabel = {'核心必修':'核心','資訊系統與安全':'資安','影像':'影像','數據':'數據'};
+const groupColor = {'核心必修':'#6B4E9E','資訊系統與安全':'#185FA5','影像':'#BA7517','數據':'#3B6D11'};
+const actStyle = {
+  '現開':{c:'#1B7A3D',e:'🟢'}, '近年活躍':{c:'#2E6FB0',e:'🔵'},
+  '長期開設':{c:'#9A7A1B',e:'🟡'}, '暫停':{c:'#8A8A85',e:'⚪'},
+  '在課程規劃':{c:'#7A6CA8',e:'📋'}
+};
+let impQuery = '';
+let impFilter = 'all';
+let impAct = 'all';
+
+function renderImp() {
+  const q = impQuery.toLowerCase();
+  let rows = IMP.filter(c => {
+    if (q && !c.name.toLowerCase().includes(q) && !c.code.toLowerCase().includes(q) && !(c.teacher||'').toLowerCase().includes(q)) return false;
+    if (impFilter !== 'all' && c.group !== impFilter) return false;
+    if (impAct !== 'all' && c.activity !== impAct) return false;
+    return true;
+  });
+  const order = {'核心必修':0,'資訊系統與安全':1,'影像':2,'數據':3};
+  const actRank = {'現開':0,'近年活躍':1,'長期開設':2,'在課程規劃':3,'暫停':4};
+  rows.sort((a,b) => (order[a.group]-order[b.group]) || (actRank[a.activity]-actRank[b.activity]) || a.code.localeCompare(b.code));
+  document.getElementById('imp-body').innerHTML = rows.map(c => {
+    const st = actStyle[c.activity] || {c:'#9A9A95',e:''};
+    const last = (c.last_seen||'').replace(/[()]/g,'') || '—';
+    return `<tr>
+      <td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:${groupColor[c.group]}1a;color:${groupColor[c.group]}">${groupLabel[c.group]}</span></td>
+      <td class="code-cell">${c.code}</td>
+      <td>${c.name}</td>
+      <td style="font-size:12px;color:var(--ink-2)">${c.unit||''}</td>
+      <td class="sem-col" style="font-size:12px;color:var(--ink-2)">${c.credits||''}</td>
+      <td style="font-size:12px;color:var(--ink-2)">${c.teacher||''}</td>
+      <td class="sem-col"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;white-space:nowrap;background:${st.c}1a;color:${st.c}">${st.e} ${c.activity}</span></td>
+      <td class="sem-col" style="font-size:11.5px;color:var(--ink-2);white-space:nowrap">${last}</td>
+      <td style="font-size:11px;color:var(--ink-3)">${c.note||''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="empty">無符合的課程</td></tr>';
+}
+document.getElementById('imp-search').oninput = (e) => { impQuery = e.target.value; renderImp(); };
+document.querySelectorAll('[data-impf]').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('[data-impf]').forEach(x => x.classList.remove('on'));
+    p.classList.add('on'); impFilter = p.dataset.impf; renderImp();
+  };
+});
+document.querySelectorAll('[data-impa]').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('[data-impa]').forEach(x => x.classList.remove('on'));
+    p.classList.add('on'); impAct = p.dataset.impa; renderImp();
+  };
+});
+renderImp();
+
+// AI table
+const aiRows = Object.entries(D.ai_courses);
+document.getElementById('ai-body').innerHTML = aiRows.map(([code, sems]) => {
+  const names = Object.values(sems);
+  const display = names[0];
+  // Find the real code (case-preserving) from matrix
+  const matrixEntry = D.matrix[code.toLowerCase()];
+  const realCode = matrixEntry ? matrixEntry.code : code;
+  return `<tr>
+    <td class="code-cell">${realCode}</td>
+    <td>${display}</td>
+    ${D.semesters.map(s => `<td class="sem-col">${sems[s] ? '<span class="dot"></span>' : '<span class="dot-empty"></span>'}</td>`).join('')}
+  </tr>`;
+}).join('');
+
+// ===== 醫學院研究所科技課程 tab =====
+const INST = [{"code": "MDI7037", "name": "醫學影像重建與分析", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0370", "teacher": "黃宣銘", "credits": "2.0", "keyword_hit": "影像", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "already_in_prior_analysis": false, "note": "碩士班；106-2起每年春季常態開設", "in_imp": false, "prior": ""}, {"code": "MDI7055", "name": "數位生醫訊號處理", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0540", "teacher": "駱遠", "credits": "3.0", "keyword_hit": "數位 / 訊號", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "already_in_prior_analysis": true, "note": "碩士班；108-2起每年春季常態開設", "in_imp": true, "prior": "亦列於 IMP"}, {"code": "MDI7044", "name": "醫學影像處理", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0440", "teacher": "黃宣銘", "credits": "2.0", "keyword_hit": "影像", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；107-1起每年秋季常態開設", "in_imp": false, "prior": ""}, {"code": "MDI7078", "name": "機器學習的生醫應用", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0780", "teacher": "張瀚", "credits": "3.0", "keyword_hit": "機器學習", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；112-1起每年秋季開設(3學分現行版)", "in_imp": false, "prior": ""}, {"code": "MDI7090", "name": "醫學影像AI人工智慧概論", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0900", "teacher": "陳世杰", "credits": "2.0", "keyword_hit": "AI / 人工智慧 / 影像", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": true, "note": "碩士班；113-1、114-1連續開設", "in_imp": false, "prior": "72門AI分析"}, {"code": "MDI7091", "name": "醫學影像原理與應用", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0910", "teacher": "吳文超", "credits": "3.0", "keyword_hit": "影像", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": true, "note": "碩士班；3學分現行版", "in_imp": true, "prior": "亦列於 IMP"}, {"code": "MDI7073", "name": "機器學習的生醫應用", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0730", "teacher": "張瀚", "credits": "2.0", "keyword_hit": "機器學習", "activity": "暫停", "emoji": "⚪", "last_seen": "111-1", "already_in_prior_analysis": false, "note": "碩士班；2學分舊版，已由MDI7078(3學分)取代", "in_imp": false, "prior": ""}, {"code": "MDI7074", "name": "深度學習應用於醫學影像", "institute": "醫療器材與醫學影像研究所", "institute_code": "4580", "identifier": "458 M0740", "teacher": "黃宣銘", "credits": "2.0", "keyword_hit": "深度學習 / 影像", "activity": "暫停", "emoji": "⚪", "last_seen": "112-2", "already_in_prior_analysis": false, "note": "碩士班；每年僅秋季前曾開，112-2後停開", "in_imp": false, "prior": ""}, {"code": "Genom7009", "name": "次世代定序、生物資訊學與基因體醫學", "institute": "基因體暨蛋白體醫學研究所", "institute_code": "4550", "identifier": "455 M0090", "teacher": "陳沛隆", "credits": "3.0", "keyword_hit": "定序 / 生物資訊", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "already_in_prior_analysis": true, "note": "碩士班；105-1起每年常態開設；本所旗艦生物資訊課，已在IMP分析", "in_imp": true, "prior": "亦列於 IMP"}, {"code": "GIBMS7015", "name": "神經網路", "institute": "腦與心智科學研究所", "institute_code": "4540", "identifier": "454 M0390", "teacher": "吳恩賜", "credits": "3.0", "keyword_hit": "神經網路 / 類神經", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "already_in_prior_analysis": false, "note": "碩士班；107-2起常態開設；計算神經科學取向(吳恩賜)", "in_imp": false, "prior": ""}, {"code": "GIBMS7021", "name": "腦數據分析技術", "institute": "腦與心智科學研究所", "institute_code": "4540", "identifier": "454 M0100", "teacher": "吳恩賜", "credits": "3.0", "keyword_hit": "數據 / 計算", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "already_in_prior_analysis": false, "note": "碩士班；113-2、114-2連續開設；腦神經數據分析(名稱無AI之科技課)", "in_imp": false, "prior": ""}, {"code": "GIBMS7112", "name": "腦功能影像實驗設計與分析", "institute": "腦與心智科學研究所", "institute_code": "4540", "identifier": "454 M0310", "teacher": "吳恩賜", "credits": "3.0", "keyword_hit": "影像 / 計算", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；103-1起每年秋季常態開設；功能性腦影像分析", "in_imp": false, "prior": ""}, {"code": "GIBMS7007", "name": "腦影像方法與應用", "institute": "腦與心智科學研究所", "institute_code": "4540", "identifier": "454 M0070", "teacher": "曾文毅/吳文超", "credits": "3.0", "keyword_hit": "影像", "activity": "暫停", "emoji": "⚪", "last_seen": "102-1", "already_in_prior_analysis": false, "note": "碩士班；最近102-1開設，後長期停開", "in_imp": false, "prior": ""}, {"code": "MolMed7019", "name": "統計遺傳學原理暨基因體資料解讀", "institute": "分子醫學研究所", "institute_code": "4480", "identifier": "448 M0380", "teacher": "許書睿", "credits": "2.0", "keyword_hit": "基因體 / 數據 / 統計", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；108-2起常態開設；統計遺傳/基因體數據解讀，與基因體所(4550)合開", "in_imp": false, "prior": ""}, {"code": "ClinMD5015", "name": "給生物學家的Python", "institute": "臨床醫學研究所", "institute_code": "4210", "identifier": "421 U7200", "teacher": "王弘毅", "credits": "3.0", "keyword_hit": "計算 / Python", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；112-1、114-1開設(3學分現行版)；程式設計，與基因體所合開", "in_imp": false, "prior": ""}, {"code": "ClinMD5014", "name": "給生物學家的Python", "institute": "臨床醫學研究所", "institute_code": "4210", "identifier": "421 U7100", "teacher": "王弘毅", "credits": "2.0", "keyword_hit": "計算 / Python", "activity": "暫停", "emoji": "⚪", "last_seen": "111-1", "already_in_prior_analysis": false, "note": "碩士班；2學分舊版，已由ClinMD5015取代", "in_imp": false, "prior": ""}, {"code": "Tox5012", "name": "生醫實驗科學家之轉錄體資料分析入門", "institute": "毒理學研究所", "institute_code": "4470", "identifier": "447 U2800", "teacher": "蔡幸真", "credits": "2.0", "keyword_hit": "數據 / 資訊 / 序列", "activity": "近年活躍", "emoji": "🔵", "last_seen": "113-1", "already_in_prior_analysis": false, "note": "碩士班；110-1起每年秋季開設；轉錄體(RNA-seq)資料分析，與生化分生所(4420)合開", "in_imp": false, "prior": ""}, {"code": "Microb7022", "name": "微生物基因體學", "institute": "微生物學研究所", "institute_code": "4450", "identifier": "445 M1960", "teacher": "蔡錦華/鄧述諄", "credits": "2.0", "keyword_hit": "基因體", "activity": "暫停", "emoji": "⚪", "last_seen": "110-1", "already_in_prior_analysis": false, "note": "碩士班；100-1至110-1長期開設，110-1後停開；微生物基因體/定序分析", "in_imp": false, "prior": ""}, {"code": "CliPhm5012", "name": "健康資料分析與應用", "institute": "臨床藥學研究所", "institute_code": "4510", "identifier": "451 U1000", "teacher": "林芳如", "credits": "2.0", "keyword_hit": "資料 / 數據 / 資訊", "activity": "現開", "emoji": "🟢", "last_seen": "114-2", "already_in_prior_analysis": false, "note": "碩士班；104-2起約每2年開設；健康/醫療數據分析，與藥學系(4030)等合開", "in_imp": false, "prior": ""}, {"code": "PTMP8012", "name": "生物計算學", "institute": "轉譯醫學博士學位學程", "institute_code": "4560", "identifier": "456 D0120", "teacher": "林家齊等", "credits": "3.0", "keyword_hit": "計算", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "博士班；101-1起每年秋季常態開設(14年)；計算生物學", "in_imp": false, "prior": ""}, {"code": "Gipntu7028", "name": "多體暨生物資訊學工具整合", "institute": "國際三校農業生技與健康醫療碩士學位學程", "institute_code": "4590", "identifier": "459 M0280", "teacher": "沈湯龍", "credits": "3.0", "keyword_hit": "生物資訊 / 數據", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；107-1起每年秋季常態開設；多體學(omics)與生物資訊工具", "in_imp": false, "prior": ""}, {"code": "Gipntu7029", "name": "數據管理與挖掘-從實際需求到實驗室研究", "institute": "國際三校農業生技與健康醫療碩士學位學程", "institute_code": "4590", "identifier": "459 M0290", "teacher": "沈湯龍", "credits": "1.0", "keyword_hit": "數據", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；107-1起每年秋季常態開設；數據管理與資料挖掘", "in_imp": false, "prior": ""}, {"code": "CDent7238", "name": "智慧醫療應用與實務操作", "institute": "臨床牙醫學研究所", "institute_code": "4220", "identifier": "422 M0190", "teacher": "張博鈞", "credits": "1.0", "keyword_hit": "智慧 / 智慧醫療", "activity": "近年活躍", "emoji": "🔵", "last_seen": "114-1", "already_in_prior_analysis": false, "note": "碩士班；114-1首度開設(全新課);智慧醫療應用與實作", "in_imp": false, "prior": ""}, {"code": "457 M0330", "name": "醫學教育的AI素養與學術能力：從生成式工具到反思", "institute": "醫學教育暨生醫倫理研究所", "institute_code": "4570", "identifier": "457 M0330", "teacher": "(未定)", "credits": "—", "keyword_hit": "AI / 智慧 / 生成式", "activity": "在課程規劃", "emoji": "📋", "last_seen": "未開", "already_in_prior_analysis": false, "note": "碩士班；列於課程規劃(醫教/生醫倫理/跨領域三類)但course.php查無實際開課紀錄；生成式AI素養課，待開", "in_imp": false, "prior": ""}];
+const instColors = ['#6B4E9E','#185FA5','#BA7517','#3B6D11','#A03050','#1B7A6B','#7A5C1B','#444'];
+const instColorMap = {};
+[...new Set(INST.map(c=>c.institute))].forEach((nm,i)=>{ instColorMap[nm]=instColors[i % instColors.length]; });
+const instActStyle = {
+  '現開':{c:'#1B7A3D',e:'🟢'}, '近年活躍':{c:'#2E6FB0',e:'🔵'},
+  '長期開設':{c:'#9A7A1B',e:'🟡'}, '暫停':{c:'#8A8A85',e:'⚪'}, '在課程規劃':{c:'#7A6CA8',e:'📋'}
+};
+function instShort(nm){ return nm.replace('研究所','').replace('暨蛋白體醫學','').replace('學位學程','').replace('國際三校農業生技與健康醫療碩士','三校生醫'); }
+let instQuery=''; let instAct='all';
+function renderInst() {
+  const q = instQuery.toLowerCase();
+  let rows = INST.filter(c => {
+    if (q && !c.name.toLowerCase().includes(q) && !c.code.toLowerCase().includes(q) && !c.institute.toLowerCase().includes(q) && !(c.teacher||'').toLowerCase().includes(q)) return false;
+    if (instAct !== 'all' && c.activity !== instAct) return false;
+    return true;
+  });
+  const arank = {'現開':0,'近年活躍':1,'長期開設':2,'在課程規劃':3,'暫停':4};
+  rows.sort((a,b)=> a.institute.localeCompare(b.institute) || (arank[a.activity]-arank[b.activity]) || a.code.localeCompare(b.code));
+  document.getElementById('inst-body').innerHTML = rows.map(c => {
+    const st = instActStyle[c.activity] || {c:'#9A9A95',e:''};
+    const ic = instColorMap[c.institute] || '#444';
+    const last = (c.last_seen||'').replace(/[()]/g,'') || '—';
+    const prior = c.prior ? `<span style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;font-size:10px;background:#EEE;color:#777">${c.prior}</span>` : '';
+    return `<tr>
+      <td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;white-space:nowrap;background:${ic}1a;color:${ic}">${instShort(c.institute)}</span></td>
+      <td class="code-cell">${c.code}</td>
+      <td>${c.name}${prior}</td>
+      <td style="font-size:12px;color:var(--ink-2)">${c.teacher||''}</td>
+      <td class="sem-col" style="font-size:12px;color:var(--ink-2)">${c.credits||''}</td>
+      <td style="font-size:11.5px;color:var(--ink-2)">${c.keyword_hit||''}</td>
+      <td class="sem-col"><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;white-space:nowrap;background:${st.c}1a;color:${st.c}">${st.e} ${c.activity}</span></td>
+      <td class="sem-col" style="font-size:11.5px;color:var(--ink-2);white-space:nowrap">${last}</td>
+      <td style="font-size:11px;color:var(--ink-3)">${c.note||''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" class="empty">無符合的課程</td></tr>';
+}
+document.getElementById('inst-search').oninput = (e) => { instQuery = e.target.value; renderInst(); };
+document.querySelectorAll('[data-insta]').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('[data-insta]').forEach(x => x.classList.remove('on'));
+    p.classList.add('on'); instAct = p.dataset.insta; renderInst();
+  };
+});
+renderInst();
+
+</script>
+</body>
+</html>
